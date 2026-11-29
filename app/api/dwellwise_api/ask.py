@@ -152,10 +152,10 @@ def _shortlist(result: str) -> dict | None:
     return body if isinstance(body, dict) and isinstance(body.get("towns"), list) else None
 
 
-def _result(text: str, sources: list[str], **run) -> dict:
+def _result(text: str, sources: list[str], said: str = "", **run) -> dict:
     """The answer if every number in it is in a source and it says nothing forbidden, else the refusal."""
     missing = sorted(format(n, "f") for n in ungrounded(text, sources))
-    judged = forbidden(text)
+    judged = forbidden(text, said)
     grounded = bool(text) and not missing and not judged
     return {
         "answer": text if grounded else REFUSAL,
@@ -181,6 +181,7 @@ async def answer(
     earlier = [{"role": h["role"], "content": h["content"]} for h in history]
     messages = [{"role": "system", "content": SYSTEM}, *earlier, {"role": "user", "content": asked}]
     said = [h["content"] for h in history if h["role"] == "user"]
+    user = " ".join([question, *said])  # the user's own words, for the forbidden-word check
     sources, used, tokens, provider = [question, settlement or "", *said], [], 0, None
     rejected: list[str] = []  # tool calls the provider refused, by reason
     shortlists: list[dict] = []
@@ -201,7 +202,7 @@ async def answer(
         calls = message.get("tool_calls") or []
         if not calls:
             text = (message.get("content") or "").strip()
-            judged = forbidden(text)
+            judged = forbidden(text, user)
             if judged and not rewrote:
                 rewrote = True
                 messages.append({"role": "assistant", "content": text})
@@ -211,7 +212,7 @@ async def answer(
                 )
                 messages.append({"role": "user", "content": note})
                 continue
-            return _result(text, sources, tools=used, provider=provider, tokens=tokens,
+            return _result(text, sources, user, tools=used, provider=provider, tokens=tokens,
                            rejected=rejected, shortlists=shortlists)  # fmt: skip
         messages.append({"role": "assistant", "content": message.get("content") or "", "tool_calls": calls})
         for call in calls:

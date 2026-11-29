@@ -74,9 +74,14 @@ WORD = re.compile(r"[a-z]+")
 CODE = re.compile(r"\bcodes?\s*:?\s*\d+", re.IGNORECASE)  # an internal id shown to a reader ("code 11016")
 
 
-def forbidden(answer: str) -> list[str]:
-    """What the answer may not say, sorted: judging words, numbers in words, internal codes. Empty: none."""
-    words = set(WORD.findall(answer.lower())) & (VERDICT_WORDS | NUMBER_WORDS)
+def forbidden(answer: str, said: str = "") -> list[str]:
+    """What the answer may not say, sorted: judging words, numbers in words, internal codes. Empty: none.
+
+    ``said`` is the user's own words: a number the user wrote in words may be repeated ("eight homes").
+    """
+    words = set(WORD.findall(answer.lower())) & (
+        VERDICT_WORDS | (NUMBER_WORDS - set(WORD.findall(said.lower())))
+    )
     return sorted(words | {m.lower() for m in CODE.findall(answer)})
 
 

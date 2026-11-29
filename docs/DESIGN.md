@@ -811,7 +811,8 @@ word that judges a figure (`VERDICT_WORDS` in `grounding.py`: "modest",
 "steady", "sharply", "many", "leading" and others) is sent back once to be
 rewritten without it, then refused like an ungrounded number; the refusal log
 names the words. The same check catches numbers written in words ("twelve";
-"one" is allowed for "one-off" and "one of") and internal codes ("code
+"one" is allowed for "one-off" and "one of", and so is a number the user wrote
+in words, as grounding allows the user's own numbers) and internal codes ("code
 11016"). A live answer gave County Meath's application total as Navan's:
 the application stats had no town figures, so `GET /v1/stats/applications`
 now takes `settlement` (applications whose recorded town is that settlement)

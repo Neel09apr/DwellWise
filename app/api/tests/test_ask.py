@@ -546,3 +546,13 @@ def test_numbers_in_words_and_internal_codes_are_forbidden_but_ordinary_words_ar
     said = "In the last twelve months Navan (settlement code 11016) had three schemes; CODE: 7 too."
     assert forbidden(said) == ["code 11016", "code: 7", "three", "twelve"]
     assert forbidden("A one-off house, no one else, one of 2 towns; postcode R95; coded data.") == []
+
+
+def test_a_number_the_user_wrote_in_words_may_be_repeated_but_not_a_judging_word():
+    from dwellwise_api.grounding import forbidden
+
+    assert forbidden("Which county for your eight homes?", "I want to build eight homes.") == []
+    assert forbidden("Many towns, nine homes.", "How many homes? Eight.") == ["many", "nine"]
+    chat = scripted([{"content": "Which county are your eight homes in?"}])
+    result = asyncio.run(answer("I want to build eight homes.", None, chat, recorded({})))
+    assert result["grounded"] is True and chat.script == []  # no rewrite asked for
