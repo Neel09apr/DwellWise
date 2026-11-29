@@ -45,6 +45,8 @@ async def ask(question: Question, request: Request) -> Answer:
     except Limited as exc:
         raise HTTPException(429, str(exc)) from exc
     except AiUnavailable as exc:
+        if exc.busy:  # the model's free tier is at its per-minute limit: it clears within a minute
+            raise HTTPException(503, "The assistant is busy right now. Try again in a minute.") from exc
         raise HTTPException(503, "The assistant cannot reach its model right now. Try again later.") from exc
     return Answer(
         answer=result["answer"],

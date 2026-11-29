@@ -5,8 +5,11 @@ default) or "Assistant near the provider's daily tokens" (80% of Groq's free
 200,000 tokens a day).
 
 **What users see:** nothing yet. At the cap, `/v1/ask` answers 429 "as many
-questions as it can today"; when Groq runs out it answers 429 to us and the
-question box says the assistant cannot reach its model. Every other part of
+questions as it can today"; when Groq answers 429 (its per-minute or daily
+token limit) the client waits once if Groq asks for 10 seconds or less, and
+otherwise the question box says the assistant is busy and to try again in a
+minute. Each failed model call is logged as `model_call_failed` with Groq's
+HTTP status (no question, no address). Every other part of
 the site works without the assistant.
 
 ## Check, in order
