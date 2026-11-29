@@ -20,7 +20,7 @@ Support/Monitoring, Cloud-SRE and Platform Engineering** roles:
 - containers and, later, Kubernetes.
 
 The product gives that work a real purpose: an evidence-backed **pre-planning
-brief** for small housing schemes in Ireland, built from public data. Every piece
+brief** for housing schemes in Ireland, from one home to a township, built from public data. Every piece
 of work should make one of those skills more visible or the product more useful.
 If it does neither, it is drift.
 
@@ -52,9 +52,23 @@ If it does neither, it is drift.
   every number. It proposes evidence, never a planning outcome.
 - A UI redesign, after the v2 features settle.
 
+**In (v3)**, planned in `docs/DESIGN.md` §17 (agreed 29 November 2026), one
+milestone per pull request:
+
+- Fuller assistant answers (M16).
+- Scheme size (one home to 100 or more) shaping the evidence, and counts of
+  comparable decisions linked to their files, never a rate (M17).
+- Screening a location the user marks: constraints, the record within 1 km,
+  and the questions it raises for the section 247 meeting (M18).
+- Permit costs filled in: the statutory planning fee by code, council
+  contribution rates stored with their scheme and year (M19).
+- The assistant over sites and scheme sizes (M20).
+
 **Out**, unless this file is changed first:
 
-- Planning advice or a likelihood of permission, from code or from the model.
+- Planning advice or a likelihood of permission, from code or from the model,
+  in any form (a percentage, a rate, "likely to be granted").
+- A land price per square metre (no openly licensed source).
 - Valuing a particular site or property, and individual sale addresses.
 - Scraping listings or any source whose terms forbid reuse.
 - Flood data (OPW licence is CC-BY-NC-ND).
@@ -83,8 +97,9 @@ If it does neither, it is drift.
    facts it is given, citing them.
 7. **Domain wording.** "No spare capacity" means a Confirmation of Feasibility and
    possibly an upgrade: time and cost, not a refusal. Use the register's words.
-   Settlement evidence describes the town, never the user's site. "Residential"
-   is not "housing".
+   Evidence describes a town or a location the user marks (v3): its constraints
+   and the record around it, never a verdict on it and never its value.
+   "Residential" is not "housing".
 10. **Design.** The visual system is [`DESIGN.md`](DESIGN.md) (The Site Notice, recorded
     from the built site); product truth for design work is [`PRODUCT.md`](PRODUCT.md).
     Keep the hierarchy Ireland > county > settlement > brief with breadcrumbs; yellow
@@ -161,6 +176,8 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 3. Render stays on its Blueprint until the provider can update free services (DESIGN.md §11).
 4. v2 (DESIGN.md §16), in order: M9 live developments dashboard, M10 prices,
    M11 cost calculator, M12 AI platform layer, M13 scheme assistant, M14 UI redesign.
+5. v3 (DESIGN.md §17), in order: M16 fuller answers, M17 scheme size and comparable
+   decisions, M18 location screening, M19 permit costs, M20 assistant for sites.
    Check each source's licence and each AI provider's current terms before building on it.
 
 ## Verify a change

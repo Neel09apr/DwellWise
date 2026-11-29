@@ -8,12 +8,14 @@ web
 
 ## Users
 
-Primary: people preparing a small housing scheme in Ireland (a self-builder, a
-small developer, an architect's client) before their first pre-planning meeting
-with the council. They arrive knowing a town or a county and want to know what
-the public record already says about it: what was granted or refused there,
-what is being built, which protected sites are close, what homes sell for, and
-whether the wastewater plant has spare capacity.
+Primary: people preparing a housing scheme in Ireland before their first
+pre-planning meeting with the council, at any scale: a self-builder with one
+house in mind, a small developer, or a firm planning a township on the scale
+of Honeypark in Dún Laoghaire (v3, 29 November 2026). They arrive knowing a
+town, a county or a piece of land and want to know what the public record
+already says: what was decided on schemes like theirs nearby, what is being
+built, which constraints sit on or near the land, what the permits cost, what
+homes sell for, and whether the wastewater plant has spare capacity.
 
 Secondary: people reviewing DwellWise as a portfolio project for Cloud, SRE and
 Platform roles. They judge the product by how well it serves the primary user;
@@ -22,17 +24,19 @@ bending the product UI toward them (confirmed 26 November 2026).
 
 ## Product Purpose
 
-An evidence-backed pre-planning brief for a town, built only from public data,
-with every figure traceable to its source and capture date. Success: the user
-walks into the meeting knowing the town's planning and building record, and
-which questions remain open.
+An evidence-backed pre-planning brief for a town or a location the user marks,
+built only from public data, with every figure traceable to its source and
+capture date. Success: the user walks into the meeting knowing the planning and
+building record around their land, the constraints on it, what the permits
+cost, and the questions to ask.
 
 ## Positioning
 
 The only place that puts one Irish town's planning precedents, construction
 starts, protected sites and area sale prices side by side, refreshed nightly,
 each with its source, and that compares a county's towns on those same facts.
-It describes towns, never a site, and never predicts a planning outcome.
+It describes a town or the user's land and the record around it; it never
+predicts a planning outcome (no percentages, no "likely") and never values land.
 
 ## Operating Context
 
@@ -56,12 +60,16 @@ It describes towns, never a site, and never predicts a planning outcome.
 - Wastewater capacity cannot be republished (the register's terms): the brief
   links to the county register and nothing ranks or filters on capacity.
   "Nearby alternatives" waits on the same licence.
-- Out of scope: planning advice or likelihood of permission, valuing a site or
-  property, individual sale addresses, applicant names, flood data, user
-  accounts (drafts stay in the browser), any paid service.
+- Out of scope: planning advice or likelihood of permission in any form,
+  valuing a site or property, a land price per m² (no open source), individual
+  sale addresses, applicant names, flood data, user accounts (drafts stay in the
+  browser), any paid service. What would fail and what to do instead belongs to
+  a planning consultant and the section 247 meeting; DwellWise lists the
+  questions the evidence raises for it.
+- A location the user marks is never stored, logged or cached by location.
 - Domain wording: "no spare capacity" means a Confirmation of Feasibility and
-  possibly an upgrade, not a refusal; settlement evidence describes the town,
-  never the user's site; "residential" is not "housing".
+  possibly an upgrade, not a refusal; evidence describes a town or a marked
+  location, never a verdict on it; "residential" is not "housing".
 - Runs on free tiers only ($0 a month); the site must work with the assistant
   switched off.
 
@@ -84,7 +92,7 @@ It describes towns, never a site, and never predicts a planning outcome.
 ## Product Principles
 
 1. Evidence before interpretation: show the record and its source, then any summary.
-2. Describe the town, never the site; never imply a planning outcome.
+2. Describe the town or the marked land and its record; never imply a planning outcome or a value.
 3. Say what is missing as clearly as what is known (lags, unstated units, capacity).
 4. Every view works without the assistant; the assistant adds, never replaces.
 

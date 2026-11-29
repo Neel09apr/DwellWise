@@ -756,3 +756,90 @@ logo is coded SVG (PR #77).
 **Constraint screening** (with M10 or M13, as licences allow): radon (EPA),
 landslide susceptibility (GSI), recorded monuments (National Monuments
 Service), beside the protected sites already shown. Flood data stays out.
+Moved to v3 (M18), where it screens the user's own location.
+
+## 17. v3: the user's land, scheme size and permit costs
+
+Agreed 29 November 2026. The owner's aim: someone with land in mind, from a
+self-builder planning one house to a firm planning a township on the scale of
+Honeypark in Dún Laoghaire, gets the public record on their plan before they
+spend money: the risks on and around the land, what the permits cost, what was
+decided on schemes like theirs, and the questions to take to the council. The
+same constraints hold: $0 a month, open licences only, facts from code, one
+milestone per pull request.
+
+Four decisions (owner, 29 November 2026):
+
+1. **No probability of permission.** The data cannot carry one: the national
+   dataset has decisions but no refusal reasons, and nothing here sees the
+   zoning, the site or the planner. DwellWise shows the record instead:
+   counts of comparable decisions (granted, refused, withdrawn, pending), each
+   linked to its file. No percentages or rates, which read as a likelihood.
+2. **A brief may describe a location the user marks** (rule 7 changed): its
+   constraints and the record around it, never a verdict on it and never its
+   value. What would fail and what to do instead remains a matter for a
+   planning consultant and the council's section 247 meeting; DwellWise lists
+   the questions the evidence raises for that meeting.
+3. **Scheme size shapes the evidence.** A one-off house and a 100-home scheme
+   are judged against different precedents, so the user states a size first.
+4. **Permit costs are filled in from cited sources:** the statutory planning
+   application fee by code, and each council's development contribution rates
+   once that council's re-use terms are checked.
+
+Still out: a likelihood of permission in any form, planning advice, valuing a
+site or property, land price per square metre (no open source: the Property
+Price Register has no land sales or floor areas, and the SCSI cost guides are
+copyright), flood data, applicant names and addresses.
+
+**M16. Fuller assistant answers.** Prompt only. One sentence that answers, then
+the evidence in short paragraphs, each total with its period in words
+("January 2025 to November 2026") and its source; dates in words, no internal
+codes; a closing line naming the section of the brief to read next. At most
+250 words (shortlists 140, up to three towns named, still never the whole
+table). Differences between towns are stated, never labelled ("competition").
+Proved by the live evaluation on the pull request.
+
+**M17. Scheme size and comparable decisions.** The user picks a size band: one
+home, 2 to 9, 10 to 99, 100 or more (large-scale residential). The brief's
+precedents and a new "Decided on schemes this size" count use applications in
+that band within the town, from 2020. Four councils rarely state units (M9b),
+so for them the count says how many applications could not be sized rather
+than showing a false zero. Strategic housing developments decided by An Bord
+Pleanála from 2017 to 2021 are not in the council dataset; the brief says so
+for the 100-or-more band until a source with an open licence is found.
+
+**M18. Screening the user's location.** The user drops a pin or draws a
+boundary on the map (MapLibre, M9b). `POST /v1/sites/screen` takes the point or
+polygon in the body, so the location stays out of URLs and access logs; it is
+not stored, logged or cached by location. The result, all from code:
+
+- the settlement it falls in or nearest to, linking that town's brief;
+- protected sites, recorded monuments, radon and landslide susceptibility on or
+  near the location, each layer fetched only after its licence is checked
+  (NPWS sites are already loaded);
+- planning applications within 1 km, by the M17 size band, decided and pending;
+- the questions this raises for the section 247 meeting, written by code from
+  the findings (for example: an SAC within 1 km, so ask whether screening for
+  appropriate assessment is needed; no spare wastewater capacity listed, so ask
+  about a Confirmation of Feasibility from Uisce Éireann).
+
+Coordinates are rounded to about 10 m before any query. Zoning (the national
+generalised zoning layer) is added only if its licence allows reuse.
+
+**M19. Permit costs.** The cost page fills in two lines the user now types:
+
+- The planning application fee, computed by code from the fee classes in the
+  Planning and Development Regulations (homes, floor area, site area), with the
+  regulation cited.
+- Development contributions: each council's current scheme stored as data
+  (rate per m² or per home, thresholds, the scheme's year and a link), added
+  council by council after its re-use terms are checked. This reverses the M11
+  decision not to store rates; the reason for it still holds, so each rate shows
+  its scheme and year, a nightly check flags any scheme older than its
+  indexation date, and the user can always overwrite the figure.
+
+**M20. The assistant for sites and sizes.** The assistant gains the screening
+and comparable-decision tools: "I have two acres outside Kilcullen for 20
+homes" leads to the town, the size band, the screen's findings and the
+meeting questions, every figure checked as before. It describes the location;
+it never says whether permission would be granted.
