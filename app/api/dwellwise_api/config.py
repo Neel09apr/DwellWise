@@ -53,6 +53,7 @@ class Settings:
     ai_fallback_api_key: str | None = None  # e.g. Cloudflare Workers AI, OpenAI-compatible
     ai_fallback_base_url: str | None = None
     ai_fallback_model: str | None = None
+    ai_fallback_name: str = "fallback"  # its label in metrics and logs, e.g. cloudflare
     ai_enabled: bool = True  # the kill switch: AI_ENABLED=false turns the assistant off
     ai_daily_cap: int = 800  # below Groq's free 1,000 requests a day
     ai_per_ip_hour: int = 10
@@ -76,6 +77,7 @@ class Settings:
             ai_fallback_api_key=values.get("AI_FALLBACK_API_KEY") or None,
             ai_fallback_base_url=values.get("AI_FALLBACK_BASE_URL") or None,
             ai_fallback_model=values.get("AI_FALLBACK_MODEL") or None,
+            ai_fallback_name=values.get("AI_FALLBACK_NAME") or cls.ai_fallback_name,
             ai_enabled=values.get("AI_ENABLED", "true").strip().lower() not in ("false", "0", "no", "off"),
             ai_daily_cap=int(values.get("AI_DAILY_CAP", 800)),
             ai_per_ip_hour=int(values.get("AI_PER_IP_HOUR", 10)),
@@ -90,7 +92,10 @@ class Settings:
         providers = [Provider("groq", self.ai_base_url, self.ai_model, self.ai_api_key)]
         if self.ai_fallback_api_key and self.ai_fallback_base_url and self.ai_fallback_model:
             fallback = Provider(
-                "fallback", self.ai_fallback_base_url, self.ai_fallback_model, self.ai_fallback_api_key
+                self.ai_fallback_name,
+                self.ai_fallback_base_url,
+                self.ai_fallback_model,
+                self.ai_fallback_api_key,
             )
             providers.append(fallback)
         return providers
