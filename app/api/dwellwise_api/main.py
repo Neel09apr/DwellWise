@@ -59,8 +59,17 @@ def init_error_tracking(settings: Settings) -> None:
         dsn=settings.sentry_dsn,
         release=settings.release,
         environment="production",
-        include_local_variables=False,  # frame locals hold request headers and the database URL
-        traces_sample_rate=0,
+        # sentry-sdk 3 collects more by default; keep what 2.x sent without send_default_pii.
+        data_collection={
+            "stack_frame_variables": False,  # frame locals hold request headers and the database URL
+            "user_info": False,  # no accounts here; keeps client IPs out
+            "http_bodies": [],  # questions sent to /v1/ask stay out
+            "cookies": {"mode": "off"},
+            "http_headers": {
+                "request": {"mode": "denylist", "terms": ["forwarded", "-ip", "remote-", "via"]}
+            },
+        },
+        # traces_sample_rate unset (None): no tracing, not even continuing incoming traces.
     )
 
 
