@@ -797,7 +797,9 @@ the evidence in short paragraphs, each total with its period in words
 codes; a closing line naming the section of the brief to read next. At most
 250 words (shortlists 140, up to three towns named, still never the whole
 table). Differences between towns are stated, never labelled ("competition").
-Proved by the live evaluation on the pull request.
+Proved by the live evaluation on the pull request. Built as specified: the
+rules in `SYSTEM` and `SHORTLIST_NOTE` (`ask.py`); grounding is unchanged, and
+dates in words still match because the years and days come from tool results.
 
 **M17. Scheme size and comparable decisions.** The user picks a size band: one
 home, 2 to 9, 10 to 99, 100 or more (large-scale residential). The brief's
