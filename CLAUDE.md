@@ -110,7 +110,7 @@ ops/           backup uptime probe (stdlib Python, .github/workflows/uptime.yml;
 deploy/        Helm chart for the app, installed on a throwaway kind cluster in CI
 ```
 
-## Status (26 November 2026)
+## Status (29 November 2026)
 
 | Milestone (DESIGN.md §14) | State |
 |---|---|
@@ -146,6 +146,7 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | M15c: Ireland and county pages as site notices (shared board, every section a pinned notice, towns compared first on counties, partial month hatched) | Merged (PR #76); live 26 Nov |
 | M15d: cost estimate and question box as notices (board shows the user's own total and per-home cost; square ruled inputs, black plate buttons) | Merged (PR #78); live 26 Nov |
 | M15e: finish review (board lines as prescribed statements, the notice's printed border), root DESIGN.md, rule 10 rewritten, old CSS removed | Merged (PR #79); live 27 Nov. Shorter shortlist answers (PR #80) |
+| Dependencies: nine Dependabot updates (ruff, boto3, fastapi 0.165, web group incl. Vite 8, AWS provider 6.74, pinned actions); sentry-sdk 3 with `data_collection` keeping IPs, cookies, bodies and frame variables out | Merged (PRs #41, #85–#92); live 29 Nov (c277ca0) |
 
 
 ## Next
