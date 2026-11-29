@@ -667,6 +667,16 @@ same day):
   symbols are stripped, never rendered), with the sources it was checked
   against; a refusal is shown muted.
 
+**Fallback provider** (29 November 2026). Groq's free tier ran out on a day of
+testing; its Acceptable Use Policy forbids extra accounts to go past its limits,
+so the fallback is a second provider: Cloudflare Workers AI, free 10,000 neurons
+a day, the same `gpt-oss-120b`, no training on prompts and no retention, tool
+calls checked against its OpenAI-compatible endpoint before it was switched on.
+Cerebras was ruled out: its only free offer is a one-time trial credit behind a
+payment method (rule 1). Configured by `AI_FALLBACK_*` settings (the token and
+base URL as Render secrets); `docs/runbooks/ai-quota.md` holds the token's
+expiry and renewal.
+
 **M13. Scheme assistant.** The user describes a scheme ("eight homes in Cork,
 which towns?"). The assistant asks what is missing, compares towns through the
 tools, and returns a shortlist with the trade-offs, links to each brief and a

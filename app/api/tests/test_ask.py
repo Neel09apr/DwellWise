@@ -192,6 +192,19 @@ def test_without_a_key_the_assistant_is_off_and_says_so():
     assert "switched off" in response.json()["error"]["message"]
 
 
+def test_the_fallback_runs_only_when_fully_configured_and_carries_its_name():
+    cloudflare = {
+        "AI_API_KEY": "k",
+        "AI_FALLBACK_API_KEY": "t",
+        "AI_FALLBACK_MODEL": "@cf/openai/gpt-oss-120b",
+    }
+    assert [p.name for p in Settings.from_env(cloudflare).ai_providers()] == ["groq"]  # no base URL yet: off
+    named = {**cloudflare, "AI_FALLBACK_BASE_URL": "https://cf/ai/v1", "AI_FALLBACK_NAME": "cloudflare"}
+    assert [p.name for p in Settings.from_env(named).ai_providers()] == ["groq", "cloudflare"]
+    unnamed = {k: v for k, v in named.items() if k != "AI_FALLBACK_NAME"}
+    assert [p.name for p in Settings.from_env(unnamed).ai_providers()] == ["groq", "fallback"]
+
+
 def test_the_kill_switch_wins_over_a_key():
     assert Settings(ai_api_key="k", ai_enabled=False).ai_providers() == []
     assert Settings.from_env({"AI_API_KEY": "k", "AI_ENABLED": "false"}).ai_providers() == []
