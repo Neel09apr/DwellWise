@@ -354,7 +354,7 @@
           "stats"
         ],
         "summary": "Application Stats",
-        "description": "Planning applications received each month, counted by their current decision class.",
+        "description": "Applications received each month by current decision class: Ireland, a county or a town.",
         "operationId": "application_stats_v1_stats_applications_get",
         "parameters": [
           {
@@ -393,6 +393,25 @@
               "title": "County"
             },
             "description": "County name; none means Ireland"
+          },
+          {
+            "name": "settlement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{1,6}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "CSO settlement code",
+              "title": "Settlement"
+            },
+            "description": "CSO settlement code"
           },
           {
             "name": "from",
@@ -1110,6 +1129,28 @@
               }
             ],
             "title": "County"
+          },
+          "settlement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settlement"
+          },
+          "settlement_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settlement Name"
           },
           "residential": {
             "anyOf": [

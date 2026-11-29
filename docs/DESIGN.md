@@ -810,7 +810,13 @@ no longer holds up other visitors. Then a check by code: an answer holding a
 word that judges a figure (`VERDICT_WORDS` in `grounding.py`: "modest",
 "steady", "sharply", "many", "leading" and others) is sent back once to be
 rewritten without it, then refused like an ungrounded number; the refusal log
-names the words.
+names the words. The same check catches numbers written in words ("twelve";
+"one" is allowed for "one-off" and "one of") and internal codes ("code
+11016"). A live answer gave County Meath's application total as Navan's:
+the application stats had no town figures, so `GET /v1/stats/applications`
+now takes `settlement` (applications whose recorded town is that settlement)
+and names the town in its response, the tool passes it, and the prompt says a
+county's figures are the county's.
 
 **M17. Scheme size and comparable decisions.** The user picks a size band: one
 home, 2 to 9, 10 to 99, 100 or more (large-scale residential). The brief's

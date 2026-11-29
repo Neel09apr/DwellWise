@@ -63,12 +63,21 @@ VERDICT_WORDS = frozenset(
         "impressive",
     ]
 )
+# Numbers in words escape the check above, which reads digits ("in the last twelve months", 29 Nov 2026).
+# "one" is left out: "one-off house", "no one" and "one of" are ordinary English.
+NUMBER_WORDS = frozenset(
+    """two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen
+    seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand
+    million dozen""".split()  # noqa: SIM905 - a word list reads better as words
+)
 WORD = re.compile(r"[a-z]+")
+CODE = re.compile(r"\bcodes?\s*:?\s*\d+", re.IGNORECASE)  # an internal id shown to a reader ("code 11016")
 
 
-def verdicts(answer: str) -> list[str]:
-    """The judging words in the answer, sorted; empty means none."""
-    return sorted(set(WORD.findall(answer.lower())) & VERDICT_WORDS)
+def forbidden(answer: str) -> list[str]:
+    """What the answer may not say, sorted: judging words, numbers in words, internal codes. Empty: none."""
+    words = set(WORD.findall(answer.lower())) & (VERDICT_WORDS | NUMBER_WORDS)
+    return sorted(words | {m.lower() for m in CODE.findall(answer)})
 
 
 def ungrounded(answer: str, sources: list[str]) -> set[Decimal]:

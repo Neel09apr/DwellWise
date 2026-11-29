@@ -152,7 +152,7 @@ export interface paths {
         };
         /**
          * Application Stats
-         * @description Planning applications received each month, counted by their current decision class.
+         * @description Applications received each month by current decision class: Ireland, a county or a town.
          */
         get: operations["application_stats_v1_stats_applications_get"];
         put?: never;
@@ -331,6 +331,10 @@ export interface components {
         ApplicationStats: {
             /** County */
             county: string | null;
+            /** Settlement */
+            settlement?: string | null;
+            /** Settlement Name */
+            settlement_name?: string | null;
             /** Residential */
             residential: boolean | null;
             /** From Month */
@@ -1108,6 +1112,8 @@ export interface operations {
                 residential?: boolean | null;
                 /** @description County name; none means Ireland */
                 county?: string | null;
+                /** @description CSO settlement code */
+                settlement?: string | null;
                 /** @description First month, YYYY-MM */
                 from?: string | null;
                 /** @description Last month, YYYY-MM */

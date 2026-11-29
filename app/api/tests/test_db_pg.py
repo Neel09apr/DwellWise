@@ -184,6 +184,17 @@ def test_stats_for_one_county_can_keep_only_residential(client):
     assert [c["county"] for c in body["counties"]] == ["KILDARE"]
 
 
+def test_stats_for_a_town_count_only_the_town_never_its_county(client):
+    october = {"settlement": "3", "from": "2026-10", "to": "2026-10"}  # Castlebar; M1 is in Mayo, outside it
+    body = client.get("/v1/stats/applications", params=october).json()
+    assert (body["county"], body["settlement"], body["settlement_name"]) == (None, "3", "Castlebar")
+    assert body["totals"]["total"] == 0
+    assert client.get("/v1/stats/applications", params={"county": "mayo", **october}).status_code == 422
+    january = {"settlement": "3", "from": "2025-01", "to": "2025-01"}
+    assert client.get("/v1/stats/applications", params=january).json()["totals"]["granted"] == 1  # M2
+    assert client.get("/v1/stats/applications", params={"settlement": "9999"}).status_code == 404
+
+
 def test_stats_for_an_unknown_county_is_a_404(client):
     response = client.get("/v1/stats/applications", params={"county": "Atlantis"})
     assert response.status_code == 404

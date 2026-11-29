@@ -82,7 +82,9 @@ def registered_sources(conn) -> list[dict]:
         return cur.fetchall()
 
 
-def application_stats_data(conn, county: str | None, residential: bool | None, start, end) -> dict:
+def application_stats_data(
+    conn, county: str | None, settlement: str | None, residential: bool | None, start, end
+) -> dict:
     """Everything the stats endpoint needs, in one round trip.
 
     Returns the county names, the counts of applications received in
@@ -99,6 +101,7 @@ def application_stats_data(conn, county: str | None, residential: bool | None, s
                 from dw.planning_application
                 where received >= %(start)s and received < %(end)s
                   and (%(county)s::text is null or county = %(county)s)
+                  and (%(settlement)s::text is null or settlement = %(settlement)s)
                   and (%(residential)s::boolean is null or residential = %(residential)s)
                 group by 1, 2, 3
             )
@@ -113,7 +116,13 @@ def application_stats_data(conn, county: str | None, residential: bool | None, s
                    and (%(residential)s::boolean is null or residential = %(residential)s))
                     as newest_received
             """,
-            {"start": start, "end": end, "county": county, "residential": residential},
+            {
+                "start": start,
+                "end": end,
+                "county": county,
+                "settlement": settlement,
+                "residential": residential,
+            },
         )
         data = cur.fetchone()
     rows = [{**r, "month": r["month"][:7]} for r in data["rows"]]  # YYYY-MM, as Months labels them
