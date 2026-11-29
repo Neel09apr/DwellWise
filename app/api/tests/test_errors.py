@@ -41,14 +41,25 @@ def _boom_app(settings: Settings):
 def test_an_unhandled_error_reaches_sentry_without_secrets(tracked):
     app = _boom_app(Settings(sentry_dsn="https://key@o0.ingest.sentry.io/0", release="abc123"))
     with TestClient(app, raise_server_exceptions=False) as c:
-        response = c.get("/v1/boom", headers={"Authorization": "Bearer secret-token"})
+        response = c.get(
+            "/v1/boom",
+            headers={
+                "Authorization": "Bearer secret-token",
+                "X-Forwarded-For": "203.0.113.9",
+                "Cookie": "pref=cookie-value",
+            },
+        )
     assert response.status_code == 500
     assert "database fell over" not in response.text
     sentry_sdk.flush()
     [event] = tracked.events
     assert event["exception"]["values"][-1]["value"] == "database fell over"
     assert event["release"] == "abc123"
-    assert "secret-token" not in str(event)
+    for leaked in ("secret-token", "203.0.113.9", "cookie-value"):
+        assert leaked not in str(event)
+    assert "ip_address" not in str(event.get("user", {}))
+    frames = [f for v in event["exception"]["values"] for f in v["stacktrace"]["frames"]]
+    assert not any("vars" in f for f in frames)
 
 
 def test_error_tracking_is_off_without_a_dsn(tracked):
