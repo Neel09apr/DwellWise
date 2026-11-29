@@ -375,6 +375,7 @@ def test_a_refusal_logs_the_numbers_that_failed_and_never_the_question(caplog):
     assert json.loads(line) == {
         "event": "assistant_refused",
         "ungrounded": ["420"],
+        "verdicts": [],
         "tools": ["sale_prices"],
         "rejected": [],
         "over_budget": False,
@@ -500,3 +501,37 @@ def test_after_a_shortlist_the_model_is_reminded_not_to_list_the_towns_and_only_
     assert run(SHORTLIST_CASE["tool_results"])[-1] == SHORTLIST_NOTE
     failed = {"shortlist": json.dumps({"status": 404, "body": {"error": "No county is called Atlantis."}})}
     assert SHORTLIST_NOTE not in run(failed)
+
+
+def test_words_that_judge_a_figure_are_found_whole_and_in_any_case():
+    from dwellwise_api.grounding import verdicts
+
+    assert verdicts("Starts were Modest, then rose SHARPLY; many towns.") == ["many", "modest", "sharply"]
+    assert verdicts("Kilkenny shows 86 homes started; quietly, strength, steadiness, fewer.") == []
+
+
+def test_a_judging_answer_gets_one_rewrite_then_is_refused():
+    seen = []
+
+    def chat_with(turns):
+        script = list(turns)
+
+        def chat(messages, _tools):
+            seen.append(messages[-1]["content"])
+            return {"message": {"content": script.pop(0)}, "provider": "script", "tokens": 10}
+
+        chat.script = script
+        return chat
+
+    ask = "How many homes started in Navan?"  # the user's own "many" is not the answer's
+    fixed = chat_with(["Starts were modest: 67 homes.", "67 homes started."])
+    ask += " Is it 67?"  # 67 comes from the question, so only the words decide
+    result = asyncio.run(answer(ask, None, fixed, recorded({})))
+    assert (result["answer"], result["grounded"]) == ("67 homes started.", True)
+    assert "modest" in seen[-1] and fixed.script == []  # the rewrite named the word
+
+    seen.clear()
+    stubborn = chat_with(["A steady 67 homes.", "A steady 67 homes.", "never asked"])
+    result = asyncio.run(answer(ask, None, stubborn, recorded({})))
+    assert result["answer"] == REFUSAL and result["verdicts"] == ["steady"]
+    assert stubborn.script == ["never asked"]  # one rewrite only
