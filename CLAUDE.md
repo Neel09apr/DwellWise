@@ -146,6 +146,9 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | M15c: Ireland and county pages as site notices (shared board, every section a pinned notice, towns compared first on counties, partial month hatched) | Merged (PR #76); live 26 Nov |
 | M15d: cost estimate and question box as notices (board shows the user's own total and per-home cost; square ruled inputs, black plate buttons) | Merged (PR #78); live 26 Nov |
 | M15e: finish review (board lines as prescribed statements, the notice's printed border), root DESIGN.md, rule 10 rewritten, old CSS removed | Merged (PR #79); live 27 Nov. Shorter shortlist answers (PR #80) |
+| UI polish: sentence-case data labels, four-step type scale, 4px spacing grid, no glyph icons | Merged (PR #81) 28 Nov; checked at 1280 and 375 px |
+| UI space and hierarchy: short notices paired on wide pages (container queries), board lines two-up, construction its own notice, precedents show five rows | Merged (PR #82) 28 Nov; Navan's brief 4,535 → 4,022 px tall at 1440 px |
+| UI: side list marks the notice in view (`aria-current`, native `:target-current` with an observer fallback); county and precedents tables sort by any column | Merged (PRs #83, #84) 28 Nov; `aria-current` fix for native highlighting (#84) checked locally, not yet on the live site |
 | Dependencies: nine Dependabot updates (ruff, boto3, fastapi 0.165, web group incl. Vite 8, AWS provider 6.74, pinned actions); sentry-sdk 3 with `data_collection` keeping IPs, cookies, bodies and frame variables out | Merged (PRs #41, #85–#92); live 29 Nov (c277ca0) |
 
 
