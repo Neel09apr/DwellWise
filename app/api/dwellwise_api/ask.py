@@ -19,7 +19,7 @@ from datetime import UTC, datetime
 
 from .ai_client import AiUnavailable
 from .ai_tools import SPECS
-from .grounding import numbers, ungrounded
+from .grounding import numbers, ungrounded, verdicts
 from .metrics import AI_DAILY_LIMIT, AI_QUESTIONS, AI_SECONDS, AI_TODAY
 
 log = logging.getLogger("dwellwise.api.ask")
@@ -151,13 +151,15 @@ def _shortlist(result: str) -> dict | None:
 
 
 def _result(text: str, sources: list[str], **run) -> dict:
-    """The answer if every number in it is in a source, else the refusal (and no shortlist with it)."""
+    """The answer if every number in it is in a source and no word judges a figure, else the refusal."""
     missing = sorted(format(n, "f") for n in ungrounded(text, sources))
-    grounded = bool(text) and not missing
+    judged = verdicts(text)
+    grounded = bool(text) and not missing and not judged
     return {
         "answer": text if grounded else REFUSAL,
         "grounded": grounded,
         "ungrounded": missing,
+        "verdicts": judged,
         **run,
         "shortlists": run["shortlists"] if grounded else [],
     }
@@ -180,6 +182,7 @@ async def answer(
     sources, used, tokens, provider = [question, settlement or "", *said], [], 0, None
     rejected: list[str] = []  # tool calls the provider refused, by reason
     shortlists: list[dict] = []
+    rewrote = False  # one chance to drop judging words before the answer is refused
     for _ in range(MAX_ROUNDS):
         if tokens >= TOKEN_BUDGET:
             break
@@ -196,6 +199,17 @@ async def answer(
         calls = message.get("tool_calls") or []
         if not calls:
             text = (message.get("content") or "").strip()
+            judged = verdicts(text)
+            if judged and not rewrote:
+                rewrote = True
+                messages.append({"role": "assistant", "content": text})
+                note = (
+                    f"Rewrite that answer without these words, which judge the figures: {', '.join(judged)}. "
+                )
+                messages.append(
+                    {"role": "user", "content": note + "State the figures only; change nothing else."}
+                )
+                continue
             return _result(text, sources, tools=used, provider=provider, tokens=tokens,
                            rejected=rejected, shortlists=shortlists)  # fmt: skip
         messages.append({"role": "assistant", "content": message.get("content") or "", "tool_calls": calls})
@@ -273,6 +287,7 @@ class AskService:
                     {
                         "event": "assistant_refused",
                         "ungrounded": result.get("ungrounded", []),
+                        "verdicts": result.get("verdicts", []),
                         "tools": result["tools"],
                         "rejected": result.get("rejected", []),
                         "over_budget": result.get("over_budget", False),

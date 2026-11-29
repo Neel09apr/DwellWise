@@ -26,6 +26,51 @@ def numbers(text: str) -> set[Decimal]:
     return found
 
 
+# Words that judge a figure instead of stating it (rule 6: facts from code, never from the model). The prompt
+# forbids them and the model still used some on the live site ("modest", "rising sharply", 29 Nov 2026).
+VERDICT_WORDS = frozenset(
+    [
+        "many",
+        "few",
+        "modest",
+        "steady",
+        "steadily",
+        "sharp",
+        "sharply",
+        "strong",
+        "strongly",
+        "weak",
+        "significant",
+        "significantly",
+        "substantial",
+        "substantially",
+        "considerable",
+        "considerably",
+        "dramatic",
+        "dramatically",
+        "robust",
+        "healthy",
+        "booming",
+        "buoyant",
+        "sluggish",
+        "quiet",
+        "quieter",
+        "competition",
+        "competitive",
+        "leading",
+        "notable",
+        "notably",
+        "impressive",
+    ]
+)
+WORD = re.compile(r"[a-z]+")
+
+
+def verdicts(answer: str) -> list[str]:
+    """The judging words in the answer, sorted; empty means none."""
+    return sorted(set(WORD.findall(answer.lower())) & VERDICT_WORDS)
+
+
 def ungrounded(answer: str, sources: list[str]) -> set[Decimal]:
     """The numbers in the answer that no source contains; empty means the answer may be shown."""
     known = set().union(*(numbers(s) for s in sources)) if sources else set()

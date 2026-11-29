@@ -806,7 +806,11 @@ three" escaped the grounding check, which reads digits), no size words
 compared. A Groq 429 is waited out once when it asks for 10 seconds or less;
 otherwise `/v1/ask` says the assistant is busy, apart from an outage, and the
 status code is logged. The model call runs in a worker thread so a slow call
-no longer holds up other visitors.
+no longer holds up other visitors. Then a check by code: an answer holding a
+word that judges a figure (`VERDICT_WORDS` in `grounding.py`: "modest",
+"steady", "sharply", "many", "leading" and others) is sent back once to be
+rewritten without it, then refused like an ungrounded number; the refusal log
+names the words.
 
 **M17. Scheme size and comparable decisions.** The user picks a size band: one
 home, 2 to 9, 10 to 99, 100 or more (large-scale residential). The brief's

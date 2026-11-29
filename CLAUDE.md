@@ -166,7 +166,7 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | UI: side list marks the notice in view (`aria-current`, native `:target-current` with an observer fallback); county and precedents tables sort by any column | Merged (PRs #83, #84) 28 Nov; `aria-current` fix for native highlighting (#84) verified live 29 Nov (Chrome 158) |
 | UI: zoom-safe headline sizes (every fluid font size mixes rem with vw, max at most 2.5× min) | Merged (PR #93); live 29 Nov, checked at 720 px: no overflow |
 | Dependencies: nine Dependabot updates (ruff, boto3, fastapi 0.165, web group incl. Vite 8, AWS provider 6.74, pinned actions); sentry-sdk 3 with `data_collection` keeping IPs, cookies, bodies and frame variables out | Merged (PRs #41, #85–#92); live 29 Nov (c277ca0) |
-| v3 M16: fuller assistant answers (an answer first, evidence in short paragraphs, periods and dates in words, a closing pointer to the brief; 250 words, shortlists 140) | Merged (PR #99); live 29 Nov. Numbers in digits, no size words, busy told apart from an outage (follow-up PR in review) |
+| v3 M16: fuller assistant answers (an answer first, evidence in short paragraphs, periods and dates in words, a closing pointer to the brief; 250 words, shortlists 140) | Merged (PR #99); live 29 Nov. Numbers in digits, no size words, busy told apart from an outage (PR #100, live 29 Nov); judging words refused by code after one rewrite (in review) |
 
 
 ## Next
