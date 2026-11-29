@@ -19,19 +19,19 @@ colors:
 typography:
   board-title:
     fontFamily: "Archivo Variable, Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(2.6rem, 8vw, 5.75rem)"
+    fontSize: "clamp(2.6rem, 1.5rem + 5.5vw, 5.75rem)"
     fontWeight: 800
     lineHeight: 0.92
     letterSpacing: "-0.02em"
   notice-heading:
     fontFamily: "Archivo Variable, Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(1.5rem, 3vw, 2.1rem)"
+    fontSize: "clamp(1.5rem, 1rem + 1.5vw, 2.1rem)"
     fontWeight: 800
     lineHeight: 1.02
     letterSpacing: "-0.01em"
   board-line:
     fontFamily: "Archivo Variable, Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(1.05rem, 1.6vw, 1.25rem)"
+    fontSize: "clamp(1.05rem, 0.9rem + 0.5vw, 1.25rem)"
     fontWeight: 500
     lineHeight: 1.35
   body:
@@ -100,7 +100,9 @@ text only.
 One face, Archivo (variable, OFL), self-hosted from `@fontsource-variable/archivo`; nothing loads from a third
 party. Two registers: heavy (800) condensed capitals (`font-stretch` 72 to 85%) for the board title and notice
 headings, and plain weights for everything else. Fixed sizes come from a short scale, 0.8, 0.9, 1 and 1.25rem;
-only display type (the board title, notice headings, headline figures) uses larger or fluid sizes. Figures are
+only display type (the board title, notice headings, headline figures) uses larger or fluid sizes. Fluid sizes mix rem
+and vw in their middle term (for example `1.5rem + 5.5vw`) and keep their maximum under 2.5 times their
+minimum, so headings still grow when a reader zooms in (vw alone does not grow with browser zoom). Figures are
 tabular everywhere. Labels on data (table heads, fact names) are sentence case at 0.8rem, weight 600, muted, with
 normal tracking; capitals belong to the board and notice headings only. There are no eyebrow labels above
 headings and no section numbers.
