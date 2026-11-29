@@ -60,7 +60,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---- type -------------------------------------------------------------- */
 h1, h2 { margin: 0; font-weight: 800; }
-h1 { font: 800 clamp(2rem, 5vw, 3rem)/1.05 var(--face); font-stretch: 85%; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font: 800 clamp(2rem, 1.25rem + 2.5vw, 3rem)/1.05 var(--face); font-stretch: 85%; letter-spacing: -0.02em; text-wrap: balance; }
 .muted { color: var(--muted); }
 .failure { color: var(--failure); }
 
@@ -209,12 +209,12 @@ p { text-wrap: pretty; }
     var(--hole) left bottom / 12px 12px no-repeat, var(--hole) right bottom / 12px 12px no-repeat;
 }
 .board { margin: 1.25rem 0 0; padding: clamp(1.75rem, 4.5vw, 3.25rem); background: var(--board); color: var(--board-ink); }
-.board h1 { font-size: clamp(2.6rem, 8vw, 5.75rem); line-height: 0.92; font-stretch: 72%; letter-spacing: -0.02em; text-transform: uppercase; overflow-wrap: anywhere; }
+.board h1 { font-size: clamp(2.6rem, 1.5rem + 5.5vw, 5.75rem); line-height: 0.92; font-stretch: 72%; letter-spacing: -0.02em; text-transform: uppercase; overflow-wrap: anywhere; }
 .board-place { margin: 1rem 0 0; font-weight: 600; font-size: 1rem; }
 .board-lines { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); border-top: 3px solid var(--board-ink); }
 .board-lines a { display: block; height: 100%; padding: 1rem 1.25rem 1rem 0; color: var(--board-ink); text-decoration: none; font-weight: 500; line-height: 1.3; border-bottom: 1px solid rgb(18 18 18 / 0.3); }
 .board-lines a:hover { background: rgb(18 18 18 / 0.06); }
-.board-lines strong { display: block; margin-bottom: 0.25rem; font: 800 clamp(1.75rem, 4vw, 3rem)/1 var(--face); font-stretch: 80%; letter-spacing: -0.02em; }
+.board-lines strong { display: block; margin-bottom: 0.25rem; font: 800 clamp(1.75rem, 1rem + 2.5vw, 3rem)/1 var(--face); font-stretch: 80%; letter-spacing: -0.02em; }
 .board-detail { display: block; margin-top: 0.25rem; font-size: 0.8rem; color: #3a3300; }
 .board-foot { margin: 1.5rem 0 0; max-width: 62ch; font-size: 0.8rem; color: #3a3300; }
 .brief-tools { margin: 1.25rem 0 0; font-size: 0.9rem; }
@@ -222,7 +222,7 @@ p { text-wrap: pretty; }
 .with-rail > .rail { margin-top: 1.5rem; }
 .notices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
 .notices > section { margin: 0; padding: clamp(1.5rem, 3.5vw, 2.5rem); background: var(--notice); }
-.notices > section h2:not(.letter-mark), .notices > section h2.level-title { margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 3px solid var(--ink); font: 800 clamp(1.5rem, 3vw, 2.1rem)/1.02 var(--face); font-stretch: 82%; letter-spacing: -0.01em; text-transform: uppercase; color: var(--ink); }
+.notices > section h2:not(.letter-mark), .notices > section h2.level-title { margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 3px solid var(--ink); font: 800 clamp(1.5rem, 1rem + 1.5vw, 2.1rem)/1.02 var(--face); font-stretch: 82%; letter-spacing: -0.01em; text-transform: uppercase; color: var(--ink); }
 .notice-about { margin: 0 0 1.25rem; color: var(--muted); max-width: 65ch; }
 .notice .section-body, .notice .sources { margin-left: 0; }
 .notice .building { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
@@ -241,7 +241,7 @@ p { text-wrap: pretty; }
 .notices .activity-head { border-bottom: 3px solid var(--ink); margin-bottom: 0.75rem; gap: 0.5rem 1rem; }
 .notices .activity-head .level-title { border-bottom: 0; margin-bottom: 0; }
 .notices .activity-head .toggle { margin-bottom: 0.25rem; }
-@media (max-width: 30rem) { .board-lines a { padding-right: 0.75rem; } .board h1 { font-size: clamp(2.4rem, 13vw, 3.4rem); } }
+@media (max-width: 30rem) { .board-lines a { padding-right: 0.75rem; } .board h1 { font-size: clamp(2.4rem, 1rem + 8vw, 3.4rem); } }
 
 /* M15d: tools in the notice world. Inputs are ruled boxes on the notice; the button is a black plate. */
 .cost-field input, .cost-field select, .ask-form textarea, .search input, .toggle select { border: 1.5px solid var(--ink); border-radius: 2px; background: var(--notice); }
@@ -260,7 +260,7 @@ p { text-wrap: pretty; }
 .board { padding: clamp(2.25rem, 5vw, 3.5rem); }
 .board-lines { display: block; max-width: 56rem; margin-top: 1.75rem; }
 .board-lines li + li a { border-top: 0; }
-.board-lines a { display: block; padding: 0.75rem 0; font-size: clamp(1.05rem, 1.6vw, 1.25rem); font-weight: 500; line-height: 1.35; }
+.board-lines a { display: block; padding: 0.75rem 0; font-size: clamp(1.05rem, 0.9rem + 0.5vw, 1.25rem); font-weight: 500; line-height: 1.35; }
 .board-lines strong { display: inline; margin: 0 0.125rem 0 0; font: 800 1.35em/1 var(--face); font-stretch: 85%; letter-spacing: -0.01em; }
 .board-detail { display: inline; margin: 0; font-size: 0.85em; color: #3a3300; }
 @media (max-width: 30rem) { .board::after { inset: 12px; } .board { padding: 1.75rem 1.5rem; } .board-lines a { padding: 0.5rem 0; } }
