@@ -800,6 +800,13 @@ table). Differences between towns are stated, never labelled ("competition").
 Proved by the live evaluation on the pull request. Built as specified: the
 rules in `SYSTEM` and `SHORTLIST_NOTE` (`ask.py`); grounding is unchanged, and
 dates in words still match because the years and days come from tool results.
+Follow-up, after the first live answers: numbers in digits only ("one to
+three" escaped the grounding check, which reads digits), no size words
+("many", "modest", "leading"), the county page's section named as Towns
+compared. A Groq 429 is waited out once when it asks for 10 seconds or less;
+otherwise `/v1/ask` says the assistant is busy, apart from an outage, and the
+status code is logged. The model call runs in a worker thread so a slow call
+no longer holds up other visitors.
 
 **M17. Scheme size and comparable decisions.** The user picks a size band: one
 home, 2 to 9, 10 to 99, 100 or more (large-scale residential). The brief's

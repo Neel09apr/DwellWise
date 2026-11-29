@@ -125,6 +125,66 @@ def test_a_failing_provider_hands_over_to_the_next_and_none_means_unavailable():
         ChatClient([Provider("groq", "https://g", "m", "k")], post)([], [])
 
 
+def limited(retry_after=None):
+    headers = {} if retry_after is None else {"retry-after": retry_after}
+    return urllib.error.HTTPError("u", 429, "Too Many Requests", headers, None)
+
+
+def test_a_short_rate_limit_is_waited_out_once_and_a_long_one_is_busy(caplog):
+    groq = Provider("groq", "https://g", "m", "k")
+    ok = {"choices": [{"message": {"content": "ok"}}], "usage": {"total_tokens": 3}}
+    waits, script = [], [limited("2"), ok]
+
+    def post(_provider, _body):
+        step = script.pop(0)
+        if isinstance(step, Exception):
+            raise step
+        return step
+
+    assert ChatClient([groq], post, waits.append)([], [])["message"] == {"content": "ok"}
+    assert waits == [2.0] and script == []  # waited as asked, then sent once more
+
+    for retry_after in ("30", "-1", None, "soon"):  # too long, negative, not given, not a number: not waited for
+        waits, script = [], [limited(retry_after)]
+        with pytest.raises(AiUnavailable) as exc:
+            ChatClient([groq], post, waits.append)([], [])
+        assert exc.value.busy is True and waits == []
+
+    waits, script = [], [limited("1"), limited("1")]  # still limited after the wait: busy, one retry only
+    with pytest.raises(AiUnavailable) as exc:
+        ChatClient([groq], post, waits.append)([], [])
+    assert exc.value.busy is True and waits == [1.0]
+    assert '"status": 429' in caplog.text  # the provider's HTTP code is logged
+
+
+def test_an_outage_is_not_busy():
+    def post(provider, _body):
+        if provider.name == "a":
+            raise limited()
+        raise urllib.error.HTTPError("u", 503, "down", {}, None)
+
+    with pytest.raises(AiUnavailable) as exc:
+        ChatClient([Provider("a", "https://a", "m", "k"), Provider("b", "https://b", "m", "k")], post)([], [])
+    assert exc.value.busy is False
+    with pytest.raises(AiUnavailable) as exc:
+        ChatClient([], post)([], [])
+    assert exc.value.busy is False
+
+
+@pytest.mark.parametrize(("busy", "says"), [(True, "busy right now"), (False, "cannot reach its model")])
+def test_a_busy_model_is_told_apart_from_an_outage(busy, says):
+    class Down:
+        async def ask(self, *_args):
+            raise AiUnavailable("x", busy=busy)
+
+    app = create_app(Settings())
+    with TestClient(app) as c:
+        app.state.ai = Down()
+        response = c.post("/v1/ask", json={"question": "What do homes sell for in Navan?"})
+    assert response.status_code == 503
+    assert says in response.json()["error"]["message"]
+
+
 def test_without_a_key_the_assistant_is_off_and_says_so():
     with TestClient(create_app(Settings())) as c:
         response = c.post("/v1/ask", json={"question": "What do homes sell for in Navan?"})
