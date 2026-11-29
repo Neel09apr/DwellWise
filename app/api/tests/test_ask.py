@@ -144,7 +144,7 @@ def test_a_short_rate_limit_is_waited_out_once_and_a_long_one_is_busy(caplog):
     assert ChatClient([groq], post, waits.append)([], [])["message"] == {"content": "ok"}
     assert waits == [2.0] and script == []  # waited as asked, then sent once more
 
-    for retry_after in ("30", "-1", None, "soon"):  # too long, negative, not given, not a number: not waited for
+    for retry_after in ("30", "-1", None, "soon"):  # too long, negative, absent, not a number: no wait
         waits, script = [], [limited(retry_after)]
         with pytest.raises(AiUnavailable) as exc:
             ChatClient([groq], post, waits.append)([], [])
