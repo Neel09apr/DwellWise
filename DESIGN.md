@@ -146,6 +146,10 @@ corners; the board adds the statutory notice's printed 2px ink border, inset 20p
 - **Side list** (`PageRail.tsx`): marks the notice in view in bold with a 2px underline (never colour alone) and
   `aria-current`; natively with `scroll-target-group` where supported, otherwise an IntersectionObserver on the
   line across the middle of the screen.
+- **Size buttons** (`PlanningPrecedents.tsx`, M17b): a row of ruled boxes in heavy capitals above a notice's
+  counts; the chosen one is the black plate (an inversion, never a hue) with `aria-pressed`, and hover rings it
+  yellow like any button. The choice lives in the URL. A caveat that changes how to read the counts (a council
+  that rarely states homes) is a ruled statement in ink, before the counts.
 - **Sortable tables** (`SortHeader.tsx`, `sortText.ts`): a button inside each column heading, `aria-sort` on the
   sorted heading only, small up and down marks, numbers compared as numbers and text by locale ignoring case; one
   visually hidden status line says what was sorted. The first press sorts ascending, a repeat flips it. A table

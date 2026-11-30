@@ -200,6 +200,13 @@ Rules carried over from the problem domain:
 One pipeline run per source, scheduled nightly on GitHub Actions, each step idempotent and
 keyed by a run id.
 
+**Schema changes ship before the code that reads them.** Migrations
+(`pipeline/sql/*.sql`) run only when the pipeline runs, while the API deploys on
+merge. A new column therefore lands in its own pull request; after it merges, the
+pipeline is run by hand (`workflow_dispatch`, one source is enough) and only then
+does a pull request that reads the column merge. Learned when a brief read a column
+the database did not yet have (`docs/incidents/2026-11-30-brief-read-a-column-before-it-existed.md`).
+
 0. **Register** the source in `dw.source` (name, attribution, position) before
    anything else, so a source whose first run fails is still known. Sources are
    declared once, in `pipeline/dwellwise_pipeline/sources` (`SOURCES`, whose order
@@ -859,6 +866,12 @@ Decided 29 November 2026 (grilled before building), in two pull requests:
   decisions on applications for 10 to 99 homes in Navan received since November 2021.
   They describe the town's record, not your site, and do not predict a decision.", the
   board left town-wide, DESIGN.md (visual) updated.
+- **M17b as built:** the size buttons sit at the top of the planning precedents notice;
+  the chosen size is in the URL and fetches that size's precedents; the "x% of decided
+  ones granted" share is gone from the brief (a rate reads as a likelihood); a
+  residential application with no units shows 1 dwelling; each reference links to its
+  council file. The councils that rarely state homes are named in every view, not only
+  with a size chosen: their schemes are missing from "All residential" too.
 
 **M18. Screening the user's location.** The user drops a pin or draws a
 boundary on the map (MapLibre, M9b). `POST /v1/sites/screen` takes the point or
