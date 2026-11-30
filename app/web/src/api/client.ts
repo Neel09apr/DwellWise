@@ -76,8 +76,11 @@ export const api = {
       `/v1/settlements/${encodeURIComponent(code)}`,
       signal,
     ),
-  brief: (code: string, signal?: AbortSignal) =>
-    get<Brief>(`/v1/settlements/${encodeURIComponent(code)}/brief`, signal),
+  brief: (code: string, signal?: AbortSignal, size?: string) =>
+    get<Brief>(
+      `/v1/settlements/${encodeURIComponent(code)}/brief${size ? `?size=${encodeURIComponent(size)}` : ""}`,
+      signal,
+    ),
   applicationStats: (
     { county, residential }: { county?: string; residential?: boolean },
     signal?: AbortSignal,

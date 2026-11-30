@@ -10,6 +10,7 @@ one too.
 |---|---|---|
 | 2026-11-21 | [Uptime probe never ran on its schedule](2026-11-21-uptime-probe-never-scheduled.md) | None known; the site was unmonitored for about five hours |
 | 2026-11-21 | [SSL enforcement stopped Terraform saving its state](2026-11-21-ssl-enforcement-broke-terraform-state.md) | None; infrastructure changes blocked for seven minutes |
+| 2026-11-30 | [The brief read a column before the database had it](2026-11-30-brief-read-a-column-before-it-existed.md) | Briefs' precedents and protected sites failed for about 10 minutes |
 
 ## Template
 
