@@ -90,7 +90,7 @@ def test_planning_loads_with_settlement_classes_and_no_duplicates(conn, tmp_path
     apps = {
         "type": "FeatureCollection",
         "features": [
-            application("A1", -8.55, 51.95),  # inside settlement 1001
+            application("A1", -8.55, 51.95, LinkAppDetails="https://www.eplanning.ie/CorkCC/A1"),  # in 1001
             application("A2", -8.2, 52.1, Decision="Something new"),  # open country, unknown wording
             application("A1", -8.55, 51.95, ReceivedDate=1700000000000, Decision="REFUSED"),  # older copy
         ],
@@ -98,12 +98,12 @@ def test_planning_loads_with_settlement_classes_and_no_duplicates(conn, tmp_path
     result = run_source(PLANNING, store, conn, fetch=lambda *a: apps)
 
     got = conn.execute(
-        "select application_number, decision_class, settlement, county, received::text "
+        "select application_number, decision_class, settlement, county, received::text, link "
         "from dw.planning_application order by application_number"
     ).fetchall()
     assert got == [
-        ("A1", "granted", "1001", "CORK", "2025-07-14"),
-        ("A2", "other", None, "CORK", "2025-07-14"),
+        ("A1", "granted", "1001", "CORK", "2025-07-14", "https://www.eplanning.ie/CorkCC/A1"),
+        ("A2", "other", None, "CORK", "2025-07-14", None),
     ]
     assert result.detail == {"duplicates_dropped": 1, "decisions_unrecognised": 1}
     assert conn.execute("select distinct ST_SRID(location) from dw.planning_application").fetchall() == [

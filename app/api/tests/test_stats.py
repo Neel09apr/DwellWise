@@ -62,8 +62,9 @@ class CountingConn:
             def __exit__(self, *exc):
                 return False
 
-            def execute(self, _sql, _params=None):
+            def execute(self, _sql, params=None):
                 conn.queries += 1
+                conn.params = params
 
             def fetchone(self):
                 return conn.row

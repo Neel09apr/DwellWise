@@ -237,16 +237,25 @@ class PrecedentApplication(BaseModel):
     decision: str | None  # the council's own wording
     decision_class: str
     units_stated: int | None
+    link: str | None = None  # the council's page for the file (http or https); Dublin City publishes none
 
 
 class Precedents(BaseModel):
-    """Residential applications (stating new dwellings) inside the settlement boundary."""
+    """Residential applications (stating new dwellings) inside the settlement boundary.
+
+    With ``size``, the counts and the list cover that scheme size only. Counts of decisions, never a
+    rate: they describe the town's record and predict nothing about another application.
+    """
 
     since: date
     years: int
+    size: str | None = None  # one, 2-9, 10-99 or 100-plus; None means every residential application
     residential: DecisionCounts
     all_applications: int  # every application in the boundary, for context
     recent: list[PrecedentApplication]
+    # the town's councils that state a number of homes on under 10% of their applications in the period:
+    # their schemes cannot be sized, so they are missing from any one size
+    sparse_units: list[UnitReporting] = []
     captured_at: datetime | None
     attribution: str
 
