@@ -834,7 +834,10 @@ in words, as grounding allows the user's own numbers) and internal codes ("code
 the application stats had no town figures, so `GET /v1/stats/applications`
 now takes `settlement` (applications whose recorded town is that settlement)
 and names the town in its response, the tool passes it, and the prompt says a
-county's figures are the county's.
+county's figures are the county's. Grounding then accepts a number written with a narrow
+space between digit groups under either reading: as one number (420 000 is 420000) or as
+separate numbers ("8 110 m2" for 8 homes of 110 m2), if every number in that reading is in
+the data; a live evaluation had refused the second as 8110.
 
 **M17. Scheme size and comparable decisions.** The user picks a size band: one
 home, 2 to 9, 10 to 99, 100 or more (large-scale residential). The brief's

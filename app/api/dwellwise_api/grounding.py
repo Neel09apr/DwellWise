@@ -14,6 +14,9 @@ NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 # No-break, narrow and thin spaces between digit groups are thousands separators (U+00A0, U+202F,
 # U+2009, as in 420<U+202F>000). An ordinary space is not: "8 110" must stay two numbers.
 GROUP_SPACE = re.compile(r"(?<=\d)[\u00a0\u202f\u2009](?=\d{3}(?!\d))")
+# One number as written, digit groups joined by those spaces (420<U+202F>000, or 8<U+202F>110 for 8 x 110).
+GROUPED = re.compile(r"\d[\d,]*(?:\.\d+)?(?:[\u00a0\u202f\u2009]\d{3}(?!\d)(?:\.\d+)?)*")
+SPACES = re.compile(r"[\u00a0\u202f\u2009]")
 
 
 def numbers(text: str) -> set[Decimal]:
@@ -86,6 +89,16 @@ def forbidden(answer: str, said: str = "") -> list[str]:
 
 
 def ungrounded(answer: str, sources: list[str]) -> set[Decimal]:
-    """The numbers in the answer that no source contains; empty means the answer may be shown."""
+    """The numbers in the answer that no source contains; empty means the answer may be shown.
+
+    A number written with a narrow or no-break space between digit groups has two readings: thousands
+    (420<U+202F>000 is 420000) or separate numbers (8<U+202F>110, the model's way of writing 8 homes of
+    110 m2). It passes if either reading is wholly in the data; otherwise its joined value is reported.
+    """
     known = set().union(*(numbers(s) for s in sources)) if sources else set()
-    return numbers(answer) - known
+    missing: set[Decimal] = set()
+    for token in GROUPED.findall(answer):
+        if set().union(*(numbers(p) for p in SPACES.split(token))) <= known:
+            continue  # read as separate numbers (8 and 110), every one of them is in the data
+        missing |= numbers(token) - known  # read as one number (420000): what is not in the data
+    return missing
