@@ -123,6 +123,16 @@ def is_residential(units: int | None, one_off_house: str | None) -> bool:
     return bool(units and units > 0) or _norm(one_off_house) in ONE_OFF_HOUSE
 
 
+def file_link(url: str | None) -> str | None:
+    """The council's page for the application, kept only as a plain http(s) address."""
+    url = (url or "").strip()
+    return (
+        url
+        if url.lower().startswith(("https://", "http://")) and len(url) <= 500 and " " not in url
+        else None
+    )
+
+
 def transform(collection: dict) -> list[dict]:
     today = datetime.now(UTC).date().isoformat()
     rows = []
@@ -145,6 +155,7 @@ def transform(collection: dict) -> list[dict]:
                 "county": AUTHORITY_COUNTY[authority],
                 "units_stated": units,
                 "residential": is_residential(units, p.get("OneOffHouse")),
+                "link": file_link(p.get("LinkAppDetails")),
                 "geometry": json.dumps(f["geometry"]),
             }
         )
@@ -172,6 +183,7 @@ SOURCE = Source(
             "ApplicationStatus",
             "NumResidentialUnits",
             "OneOffHouse",
+            "LinkAppDetails",
         ),
         order_by="OBJECTID",
         where=f"ReceivedDate >= DATE '{SINCE}'",

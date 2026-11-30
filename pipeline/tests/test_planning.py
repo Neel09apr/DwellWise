@@ -122,6 +122,27 @@ def test_transform_trims_maps_and_converts_dates():
     assert (row["decision_class"], row["recognised"], row["residential"]) == ("granted", True, True)
 
 
+@pytest.mark.parametrize(
+    ("given", "kept"),
+    [
+        (" https://planning.agileapplications.ie/fingal/application-details/?ref=F22A/0416 ",
+         "https://planning.agileapplications.ie/fingal/application-details/?ref=F22A/0416"),
+        ("http://www.eplanning.ie/CarlowCC/AppFileRefDetails/20111/0",
+         "http://www.eplanning.ie/CarlowCC/AppFileRefDetails/20111/0"),
+        ("HTTPS://EXAMPLE.IE/a", "HTTPS://EXAMPLE.IE/a"),
+        ("javascript:alert(1)", None),
+        ("www.eplanning.ie/x", None),
+        ("https://a.ie/has space", None),
+        ("https://a.ie/" + "x" * 500, None),
+        (None, None),
+        ("", None),
+    ],
+)  # fmt: skip
+def test_only_a_plain_http_link_to_the_council_file_is_kept(given, kept):
+    (row,) = SOURCES["planning"].transform(collection([feature(LinkAppDetails=given)]))
+    assert row["link"] == kept
+
+
 def test_a_decision_date_in_the_future_is_dropped():
     (row,) = SOURCES["planning"].transform(collection([feature(DecisionDate=3342297600000)]))  # 2075-12-03
     assert row["decided"] is None

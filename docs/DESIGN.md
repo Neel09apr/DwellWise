@@ -831,6 +831,35 @@ than showing a false zero. Strategic housing developments decided by An Bord
 Pleanála from 2017 to 2021 are not in the council dataset; the brief says so
 for the 100-or-more band until a source with an open licence is found.
 
+Decided 29 November 2026 (grilled before building), in two pull requests:
+
+- **Bands** at the thresholds Irish planning draws: one home (a one-off house), 2 to 9
+  (below Part V), 10 to 99 (Part V), 100 or more (large-scale residential), and every
+  residential application as the default. A residential application with no units
+  stated is a one-off house, since the pipeline marks residential only for stated
+  units or the one-off flag, so it counts as 1 home.
+- **Unsized schemes cannot be counted.** A scheme from a council that leaves units blank
+  is not marked residential at all, so no count of "residential applications with no
+  size" exists. Instead, as under the M9b map, the brief names the town's councils that
+  state a number of homes on under 10% of their applications in the period, with the
+  share: their schemes are missing from any one size.
+- Inside the town's boundary, the brief's five years, by date received; the five
+  decision counts and the precedents list, newest first. No percentages.
+- **Each application links to its council file** (`LinkAppDetails`, on 92% of
+  applications since 2020; Dublin City Council publishes none), kept only as a plain
+  http(s) address.
+- Appeals (An Bord Pleanála outcomes, about 10,000 recorded, worded inconsistently) are a
+  later follow-up, without rates.
+- **M17a** (pipeline and API): `dw.planning_application.link`;
+  `GET /v1/settlements/{code}/brief?size=one|2-9|10-99|100-plus` narrows
+  `precedents.residential` and `precedents.recent`, each application carries `link`, and
+  `precedents.sparse_units` names the councils that rarely state units. The size is two
+  bound parameters (lowest and highest homes), never SQL text. **M17b** (the brief): size
+  buttons on the planning precedents notice, the size in the URL, the line "Council
+  decisions on applications for 10 to 99 homes in Navan received since November 2021.
+  They describe the town's record, not your site, and do not predict a decision.", the
+  board left town-wide, DESIGN.md (visual) updated.
+
 **M18. Screening the user's location.** The user drops a pin or draws a
 boundary on the map (MapLibre, M9b). `POST /v1/sites/screen` takes the point or
 polygon in the body, so the location stays out of URLs and access logs; it is

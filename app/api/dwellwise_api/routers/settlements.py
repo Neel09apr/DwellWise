@@ -39,10 +39,19 @@ def get_settlement(conn: Conn, place: SettlementInPath) -> SettlementDetail:
     return found
 
 
-@router.get("/{code}/brief", response_model=Brief, responses={404: {"model": ErrorBody}})
-def get_brief(conn: Conn, place: SettlementInPath) -> Brief:
+@router.get(
+    "/{code}/brief", response_model=Brief, responses={404: {"model": ErrorBody}, 422: {"model": ErrorBody}}
+)
+def get_brief(
+    conn: Conn,
+    place: SettlementInPath,
+    size: Annotated[
+        briefs.Size | None,
+        Query(description="one, 2-9, 10-99 or 100-plus homes; precedents of that size only"),
+    ] = None,
+) -> Brief:
     """The pre-planning brief: the sections whose data has landed, and which are still pending."""
-    found = briefs.brief(conn, place.settlement, date.today())
+    found = briefs.brief(conn, place.settlement, date.today(), size)
     if found is None:
         raise _gone(place)
     return found

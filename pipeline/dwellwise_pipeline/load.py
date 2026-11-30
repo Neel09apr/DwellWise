@@ -78,7 +78,7 @@ def load_settlements(cur, rows: list[dict], snapshot_id: str) -> dict:
 PLANNING_COLUMNS = {
     "authority": "text", "application_number": "text", "received": "date", "decided": "date",
     "decision": "text", "decision_class": "text", "recognised": "boolean", "county": "text",
-    "units_stated": "integer", "residential": "boolean", "geometry": "text",
+    "units_stated": "integer", "residential": "boolean", "link": "text", "geometry": "text",
 }  # fmt: skip
 
 
@@ -94,9 +94,9 @@ def load_planning(cur, rows: list[dict], snapshot_id: str) -> dict:
     cur.execute("delete from dw.planning_application")
     cur.execute(
         "insert into dw.planning_application (authority, application_number, received, decided, decision, "
-        "decision_class, county, units_stated, residential, location, settlement, snapshot_id) "
+        "decision_class, county, units_stated, residential, link, location, settlement, snapshot_id) "
         "select p.authority, p.application_number, p.received, p.decided, p.decision, p.decision_class, "
-        "p.county, p.units_stated, p.residential, p.location, "
+        "p.county, p.units_stated, p.residential, p.link, p.location, "
         "(select s.code from dw.settlement s where ST_Contains(s.boundary, p.location) limit 1), %s "
         "from (select distinct on (authority, application_number) *, "
         "ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(geometry), 4326), 2157) as location "
