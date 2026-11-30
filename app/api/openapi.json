@@ -312,6 +312,24 @@
               "title": "Code"
             },
             "description": "CSO settlement code"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Size"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "one, 2-9, 10-99 or 100-plus homes; precedents of that size only",
+              "title": "Size"
+            },
+            "description": "one, 2-9, 10-99 or 100-plus homes; precedents of that size only"
           }
         ],
         "responses": {
@@ -336,14 +354,14 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
-            }
+            },
+            "description": "Unprocessable Content"
           }
         }
       }
@@ -1902,6 +1920,17 @@
               }
             ],
             "title": "Units Stated"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
           }
         },
         "type": "object",
@@ -1928,6 +1957,17 @@
             "type": "integer",
             "title": "Years"
           },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
           "residential": {
             "$ref": "#/components/schemas/DecisionCounts"
           },
@@ -1941,6 +1981,14 @@
             },
             "type": "array",
             "title": "Recent"
+          },
+          "sparse_units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitReporting"
+            },
+            "type": "array",
+            "title": "Sparse Units",
+            "default": []
           },
           "captured_at": {
             "anyOf": [
@@ -1970,7 +2018,7 @@
           "attribution"
         ],
         "title": "Precedents",
-        "description": "Residential applications (stating new dwellings) inside the settlement boundary."
+        "description": "Residential applications (stating new dwellings) inside the settlement boundary.\n\nWith ``size``, the counts and the list cover that scheme size only. Counts of decisions, never a\nrate: they describe the town's record and predict nothing about another application."
       },
       "PriceArea": {
         "properties": {
@@ -2611,6 +2659,17 @@
           "price_month"
         ],
         "title": "ShortlistTown"
+      },
+      "Size": {
+        "type": "string",
+        "enum": [
+          "one",
+          "2-9",
+          "10-99",
+          "100-plus"
+        ],
+        "title": "Size",
+        "description": "Scheme sizes at the thresholds Irish planning draws (DESIGN.md §17, M17)."
       },
       "SourceInfo": {
         "properties": {

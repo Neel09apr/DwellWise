@@ -598,10 +598,15 @@ export interface components {
             decision_class: string;
             /** Units Stated */
             units_stated: number | null;
+            /** Link */
+            link?: string | null;
         };
         /**
          * Precedents
          * @description Residential applications (stating new dwellings) inside the settlement boundary.
+         *
+         *     With ``size``, the counts and the list cover that scheme size only. Counts of decisions, never a
+         *     rate: they describe the town's record and predict nothing about another application.
          */
         Precedents: {
             /**
@@ -611,11 +616,18 @@ export interface components {
             since: string;
             /** Years */
             years: number;
+            /** Size */
+            size?: string | null;
             residential: components["schemas"]["DecisionCounts"];
             /** All Applications */
             all_applications: number;
             /** Recent */
             recent: components["schemas"]["PrecedentApplication"][];
+            /**
+             * Sparse Units
+             * @default []
+             */
+            sparse_units: components["schemas"]["UnitReporting"][];
             /** Captured At */
             captured_at: string | null;
             /** Attribution */
@@ -818,6 +830,12 @@ export interface components {
             /** Price Month */
             price_month: string | null;
         };
+        /**
+         * Size
+         * @description Scheme sizes at the thresholds Irish planning draws (DESIGN.md §17, M17).
+         * @enum {string}
+         */
+        Size: "one" | "2-9" | "10-99" | "100-plus";
         /** SourceInfo */
         SourceInfo: {
             /** Name */
@@ -1066,7 +1084,10 @@ export interface operations {
     };
     get_brief_v1_settlements__code__brief_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description one, 2-9, 10-99 or 100-plus homes; precedents of that size only */
+                size?: components["schemas"]["Size"] | null;
+            };
             header?: never;
             path: {
                 /** @description CSO settlement code */
@@ -1094,13 +1115,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
         };

@@ -55,11 +55,11 @@ PROTECTED = [  # designation, code, box
 ]
 
 
-def application(number, county, received, cls, residential, where) -> dict:
+def application(number, county, received, cls, residential, where, units=None, link=None) -> dict:
     return {
         "authority": "Test Council", "application_number": number, "received": received, "decided": None,
-        "decision": None, "decision_class": cls, "recognised": True, "county": county, "units_stated": None,
-        "residential": residential, "geometry": point(*where),
+        "decision": None, "decision_class": cls, "recognised": True, "county": county, "units_stated": units,
+        "residential": residential, "link": link, "geometry": point(*where),
     }  # fmt: skip
 
 
@@ -386,3 +386,35 @@ def test_the_shortlist_puts_a_countys_towns_side_by_side(client):
     assert client.get("/v1/shortlist", params={"county": "Atlantis"}).status_code == 404
     assert client.get("/v1/shortlist").status_code == 422
     assert client.get("/v1/shortlist", params={"county": "mayo", "sort": "score"}).status_code == 422
+
+
+def test_the_brief_counts_one_scheme_size_and_links_each_file(client):
+    # Athy: K1 granted and K3 pending are residential; K2 refused is not. Give K1 12 homes and a file link;
+    # K3 states no units, so it is a one-off house.
+    with psycopg.connect(URL, autocommit=True) as conn:
+        conn.execute("update dw.planning_application set units_stated = null, link = null")
+        before = client.get("/v1/settlements/1/brief").json()["precedents"]
+        conn.execute(
+            "update dw.planning_application set units_stated = 12, link = 'https://www.eplanning.ie/K1' "
+            "where application_number = 'K1'"
+        )
+    try:
+        assert before["sparse_units"] == [{"authority": "Test Council", "share": 0}]  # no units stated
+        every = client.get("/v1/settlements/1/brief").json()["precedents"]
+        assert (every["size"], every["residential"]["total"], every["sparse_units"]) == (None, 2, [])
+        sized = {}
+        for size in ("one", "2-9", "10-99", "100-plus"):
+            p = client.get("/v1/settlements/1/brief", params={"size": size}).json()["precedents"]
+            assert p["size"] == size
+            sized[size] = [(a["application_number"], a["decision_class"], a["link"]) for a in p["recent"]]
+            assert p["residential"]["total"] == len(sized[size])
+        assert sized == {
+            "one": [("K3", "pending", None)],
+            "2-9": [],
+            "10-99": [("K1", "granted", "https://www.eplanning.ie/K1")],
+            "100-plus": [],
+        }
+        assert client.get("/v1/settlements/1/brief", params={"size": "huge"}).status_code == 422
+    finally:
+        with psycopg.connect(URL, autocommit=True) as conn:
+            conn.execute("update dw.planning_application set units_stated = null, link = null")

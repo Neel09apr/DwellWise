@@ -70,7 +70,7 @@ function SectionBody({ id, title, brief, starts, prices, settlement }: SectionPr
   if (brief.kind === "loading") return <Loading what={title.toLowerCase()} />;
   if (brief.kind === "error") return <Failure message={brief.message} />;
   return id === "precedents" ? (
-    <PlanningPrecedents precedents={brief.data.precedents} />
+    <PlanningPrecedents code={settlement.code} town={settlement.name} precedents={brief.data.precedents} />
   ) : (
     <ProtectedSites protected={brief.data.protected} />
   );

@@ -200,6 +200,13 @@ Rules carried over from the problem domain:
 One pipeline run per source, scheduled nightly on GitHub Actions, each step idempotent and
 keyed by a run id.
 
+**Schema changes ship before the code that reads them.** Migrations
+(`pipeline/sql/*.sql`) run only when the pipeline runs, while the API deploys on
+merge. A new column therefore lands in its own pull request; after it merges, the
+pipeline is run by hand (`workflow_dispatch`, one source is enough) and only then
+does a pull request that reads the column merge. Learned when a brief read a column
+the database did not yet have (`docs/incidents/2026-11-30-brief-read-a-column-before-it-existed.md`).
+
 0. **Register** the source in `dw.source` (name, attribution, position) before
    anything else, so a source whose first run fails is still known. Sources are
    declared once, in `pipeline/dwellwise_pipeline/sources` (`SOURCES`, whose order
@@ -667,6 +674,16 @@ same day):
   symbols are stripped, never rendered), with the sources it was checked
   against; a refusal is shown muted.
 
+**Fallback provider** (29 November 2026). Groq's free tier ran out on a day of
+testing; its Acceptable Use Policy forbids extra accounts to go past its limits,
+so the fallback is a second provider: Cloudflare Workers AI, free 10,000 neurons
+a day, the same `gpt-oss-120b`, no training on prompts and no retention, tool
+calls checked against its OpenAI-compatible endpoint before it was switched on.
+Cerebras was ruled out: its only free offer is a one-time trial credit behind a
+payment method (rule 1). Configured by `AI_FALLBACK_*` settings (the token and
+base URL as Render secrets); `docs/runbooks/ai-quota.md` holds the token's
+expiry and renewal.
+
 **M13. Scheme assistant.** The user describes a scheme ("eight homes in Cork,
 which towns?"). The assistant asks what is missing, compares towns through the
 tools, and returns a shortlist with the trade-offs, links to each brief and a
@@ -827,6 +844,41 @@ so for them the count says how many applications could not be sized rather
 than showing a false zero. Strategic housing developments decided by An Bord
 Pleanála from 2017 to 2021 are not in the council dataset; the brief says so
 for the 100-or-more band until a source with an open licence is found.
+
+Decided 29 November 2026 (grilled before building), in two pull requests:
+
+- **Bands** at the thresholds Irish planning draws: one home (a one-off house), 2 to 9
+  (below Part V), 10 to 99 (Part V), 100 or more (large-scale residential), and every
+  residential application as the default. A residential application with no units
+  stated is a one-off house, since the pipeline marks residential only for stated
+  units or the one-off flag, so it counts as 1 home.
+- **Unsized schemes cannot be counted.** A scheme from a council that leaves units blank
+  is not marked residential at all, so no count of "residential applications with no
+  size" exists. Instead, as under the M9b map, the brief names the town's councils that
+  state a number of homes on under 10% of their applications in the period, with the
+  share: their schemes are missing from any one size.
+- Inside the town's boundary, the brief's five years, by date received; the five
+  decision counts and the precedents list, newest first. No percentages.
+- **Each application links to its council file** (`LinkAppDetails`, on 92% of
+  applications since 2020; Dublin City Council publishes none), kept only as a plain
+  http(s) address.
+- Appeals (An Bord Pleanála outcomes, about 10,000 recorded, worded inconsistently) are a
+  later follow-up, without rates.
+- **M17a** (pipeline and API): `dw.planning_application.link`;
+  `GET /v1/settlements/{code}/brief?size=one|2-9|10-99|100-plus` narrows
+  `precedents.residential` and `precedents.recent`, each application carries `link`, and
+  `precedents.sparse_units` names the councils that rarely state units. The size is two
+  bound parameters (lowest and highest homes), never SQL text. **M17b** (the brief): size
+  buttons on the planning precedents notice, the size in the URL, the line "Council
+  decisions on applications for 10 to 99 homes in Navan received since November 2021.
+  They describe the town's record, not your site, and do not predict a decision.", the
+  board left town-wide, DESIGN.md (visual) updated.
+- **M17b as built:** the size buttons sit at the top of the planning precedents notice;
+  the chosen size is in the URL and fetches that size's precedents; the "x% of decided
+  ones granted" share is gone from the brief (a rate reads as a likelihood); a
+  residential application with no units shows 1 dwelling; each reference links to its
+  council file. The councils that rarely state homes are named in every view, not only
+  with a size chosen: their schemes are missing from "All residential" too.
 
 **M18. Screening the user's location.** The user drops a pin or draws a
 boundary on the map (MapLibre, M9b). `POST /v1/sites/screen` takes the point or

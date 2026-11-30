@@ -179,29 +179,57 @@ def commencement_data(conn, county: str | None, settlement: str | None, start, e
         return cur.fetchone()
 
 
-def settlement_brief(conn, code: str, since, limit: int, radius_m: int) -> dict:
-    """Every live section of one settlement's brief, in one round trip."""
+def settlement_brief(
+    conn,
+    code: str,
+    since,
+    limit: int,
+    radius_m: int,
+    homes: tuple[int, int] | None = None,
+    sparse_below: int = 10,
+) -> dict:
+    """Every live section of one settlement's brief, in one round trip.
+
+    ``homes`` (lowest, highest) narrows the residential counts and the recent list to one scheme size. A
+    residential application with no units stated is a one-off house, so it counts as 1 home.
+    """
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             """
             with apps as (
                 select authority, application_number, received, decided, decision, decision_class,
-                       units_stated, residential
+                       units_stated, residential, link
                 from dw.planning_application
                 where settlement = %(code)s and received >= %(since)s
+            ), sized as (
+                select * from apps
+                where residential
+                  and (%(low)s::int is null
+                       or greatest(coalesce(units_stated, 1), 1) between %(low)s and %(high)s)
             )
             select
                 exists (select 1 from dw.settlement where code = %(code)s) as found,
                 (select coalesce(json_object_agg(decision_class, n), '{}')
-                 from (select decision_class, count(*) as n from apps where residential group by 1) c)
+                 from (select decision_class, count(*) as n from sized group by 1) c)
                     as residential,
                 (select count(*)::int from apps) as all_total,
                 (select coalesce(json_agg(r), '[]') from (
                     select authority, application_number, received, decided, decision, decision_class,
-                           units_stated
-                    from apps where residential
+                           units_stated, link
+                    from sized
                     order by received desc, application_number
                     limit %(limit)s) r) as recent,
+                -- the town's councils that state a number of homes on under sparse_below percent of
+                -- their applications in the period: their schemes cannot be put in a size
+                (select coalesce(json_agg(json_build_object('authority', authority, 'share', share)
+                    order by authority), '[]') from (
+                    select a.authority, round(avg((a.units_stated is not null)::int) * 100)::int as share
+                    from dw.planning_application a
+                    where a.received >= %(since)s
+                      and a.county = (select county from dw.settlement where code = %(code)s)
+                      and a.authority in (select authority from apps)
+                    group by a.authority) g
+                 where share < %(sparse_below)s) as sparse_units,
                 (select max(fetched_at) from dw.snapshot where source = 'planning' and status = 'loaded')
                     as captured_at,
                 (select coalesce(json_agg(p order by p.distance_m, p.designation, p.site_code), '[]') from (
@@ -216,7 +244,15 @@ def settlement_brief(conn, code: str, since, limit: int, radius_m: int) -> dict:
                     where source in ('sac', 'spa', 'nha') and status = 'loaded' group by source) l)
                     as protected_captured_at
             """,
-            {"code": code, "since": since, "limit": limit, "radius": radius_m},
+            {
+                "code": code,
+                "since": since,
+                "limit": limit,
+                "radius": radius_m,
+                "sparse_below": sparse_below,
+                "low": homes[0] if homes else None,
+                "high": homes[1] if homes else None,
+            },
         )
         return cur.fetchone()
 

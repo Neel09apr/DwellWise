@@ -2,7 +2,9 @@
 
 from datetime import date
 
-from dwellwise_api.brief import PRECEDENT_YEARS, band, brief, years_before
+import pytest
+
+from dwellwise_api.brief import PRECEDENT_YEARS, Size, band, brief, years_before
 
 from .test_stats import CountingConn
 
@@ -31,8 +33,10 @@ ROW = {
             "decision": None,
             "decision_class": "pending",
             "units_stated": 1,
+            "link": "https://www.eplanning.ie/MayoCC/AppFileRefDetails/25101/0",
         }
     ],
+    "sparse_units": [{"authority": "Mayo County Council", "share": 4}],
     "captured_at": None,
     "protected": [
         {"designation": "SAC", "site_code": "000006", "name": "Bog SAC", "url": None, "distance_m": 0},
@@ -54,6 +58,19 @@ def test_the_brief_needs_one_round_trip_and_fills_missing_classes_with_zero():
     assert b.pending == ["wastewater", "alternatives"]
     assert [(s.site_code, s.band) for s in b.protected.sites] == [("000006", "touches"), ("000009", "5km")]
     assert b.protected.radius_m == 5000
+    assert b.precedents.recent[0].link.endswith("/25101/0")
+    assert [(u.authority, u.share) for u in b.precedents.sparse_units] == [("Mayo County Council", 4)]
+    assert (b.precedents.size, conn.params["low"], conn.params["high"]) == (None, None, None)  # every size
+
+
+@pytest.mark.parametrize(
+    ("size", "low", "high"),
+    [(Size.ONE, 1, 1), (Size.SMALL, 2, 9), (Size.MEDIUM, 10, 99), (Size.LARGE, 100, 2_147_483_647)],
+)
+def test_a_size_reaches_the_query_as_its_bounds(size, low, high):
+    conn = CountingConn(ROW)
+    assert brief(conn, "3", TODAY, size).precedents.size == size
+    assert (conn.params["low"], conn.params["high"]) == (low, high)
 
 
 def test_distance_bands_meet_at_one_kilometre():

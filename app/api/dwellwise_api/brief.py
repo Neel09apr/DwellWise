@@ -10,10 +10,39 @@ schemes, and makes no judgement about any future application.
 from __future__ import annotations
 
 from datetime import date
+from enum import StrEnum
 
 from . import repositories as repo
-from .schemas import Brief, DecisionCounts, PrecedentApplication, Precedents, ProtectedSite, ProtectedSites
+from .developments import SPARSE_BELOW
+from .schemas import (
+    Brief,
+    DecisionCounts,
+    PrecedentApplication,
+    Precedents,
+    ProtectedSite,
+    ProtectedSites,
+    UnitReporting,
+)
 from .stats import ATTRIBUTION, CLASSES
+
+
+class Size(StrEnum):
+    """Scheme sizes at the thresholds Irish planning draws (DESIGN.md §17, M17)."""
+
+    ONE = "one"  # a one-off house
+    SMALL = "2-9"  # below Part V
+    MEDIUM = "10-99"  # Part V applies
+    LARGE = "100-plus"  # large-scale residential development
+
+
+# Each size as the (lowest, highest) number of homes. A residential application with no units stated is
+# a one-off house (the pipeline marks residential only for units or the one-off flag): it counts as 1.
+HOMES = {
+    Size.ONE: (1, 1),
+    Size.SMALL: (2, 9),
+    Size.MEDIUM: (10, 99),
+    Size.LARGE: (100, 2_147_483_647),
+}
 
 PRECEDENT_YEARS = 5
 RECENT_LIMIT = 10
@@ -41,10 +70,12 @@ def years_before(day: date, years: int) -> date:
         return day.replace(year=day.year - years, day=28)
 
 
-def brief(conn, code: str, today: date) -> Brief | None:
-    """None when no settlement has this code."""
+def brief(conn, code: str, today: date, size: Size | None = None) -> Brief | None:
+    """None when no settlement has this code. ``size`` narrows the precedents to one scheme size."""
     since = years_before(today, PRECEDENT_YEARS)
-    data = repo.settlement_brief(conn, code, since, RECENT_LIMIT, PROTECTED_RADIUS_M)
+    data = repo.settlement_brief(
+        conn, code, since, RECENT_LIMIT, PROTECTED_RADIUS_M, HOMES.get(size), SPARSE_BELOW
+    )
     if not data["found"]:
         return None
     counts = {c: int(data["residential"].get(c, 0)) for c in CLASSES}
@@ -53,9 +84,11 @@ def brief(conn, code: str, today: date) -> Brief | None:
         precedents=Precedents(
             since=since,
             years=PRECEDENT_YEARS,
+            size=size,
             residential=DecisionCounts(**counts, total=sum(counts.values())),
             all_applications=data["all_total"],
             recent=[PrecedentApplication(**r) for r in data["recent"]],
+            sparse_units=[UnitReporting(**u) for u in data["sparse_units"]],
             captured_at=data["captured_at"],
             attribution=ATTRIBUTION,
         ),
