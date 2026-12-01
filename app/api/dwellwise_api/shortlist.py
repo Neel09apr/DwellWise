@@ -13,13 +13,12 @@ from collections.abc import Callable
 from datetime import date
 
 from . import repositories as repo
+from .activity import COMMENCEMENT_ATTRIBUTION, PLANNING_ATTRIBUTION
 from .brief import NEAR_M, PRECEDENT_YEARS, PROTECTED_ATTRIBUTION, years_before
-from .building import ATTRIBUTION as COMMENCEMENT_ATTRIBUTION
 from .months import add_months
 from .place import Place
 from .prices import ATTRIBUTION as PRICE_ATTRIBUTION
 from .schemas import Shortlist, ShortlistTown
-from .stats import ATTRIBUTION as PLANNING_ATTRIBUTION
 
 TOP = 5
 PRICE_MONTHS = 24

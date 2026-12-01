@@ -83,7 +83,7 @@ ROW = {
 
 
 def test_the_stats_need_exactly_one_database_round_trip():
-    from dwellwise_api.stats import application_stats
+    from dwellwise_api.activity import application_stats
 
     conn = CountingConn(ROW)
     stats = application_stats(
@@ -96,7 +96,7 @@ def test_the_stats_need_exactly_one_database_round_trip():
 
 
 def test_a_town_reaches_the_query_and_the_answer_names_it():
-    from dwellwise_api.stats import application_stats
+    from dwellwise_api.activity import application_stats
 
     conn = CountingConn({**ROW, "rows": ROW["rows"][1:]})
     town = Place(county="MAYO", settlement="3", settlement_name="Castlebar", counties=("MAYO",))

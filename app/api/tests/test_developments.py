@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from dwellwise_api.developments import developments
+from dwellwise_api.activity import developments
 from dwellwise_api.main import SECURITY_HEADERS
 from dwellwise_api.place import Place
 

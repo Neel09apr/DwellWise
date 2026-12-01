@@ -169,6 +169,7 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | v3 M16: fuller assistant answers (an answer first, evidence in short paragraphs, periods and dates in words, a closing pointer to the brief; 250 words, shortlists 140) | Merged (PR #99); live 29 Nov. Numbers in digits, no size words, busy told apart from an outage (PR #100, live 29 Nov); judging words refused by code after one rewrite (PR #101, live 29 Nov); number words, codes and county-for-town figures; a narrow-spaced number read either way (PR #102, live 1 Dec); source markers stripped (in review) |
 | v3 M17a: scheme size bands and council file links (`?size=` on the brief's precedents, `link` per application, councils that rarely state units named) | Merged (PR #104); live 30 Nov after a 10-minute brief outage (the column shipped with the code; see docs/incidents/) |
 | v3 M17b: size buttons on the brief's planning precedents (size in the URL, the counts' wording, file links, no grant rate) | Merged (PR #105); live 30 Nov, checked on the deployed brief |
+| Code audit: activity modules merged (`activity.py`), size wording into `planningText.ts`, one test pinning the helpers copied across images | In review |
 
 
 ## Next
