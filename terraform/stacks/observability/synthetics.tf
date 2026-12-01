@@ -63,7 +63,7 @@ resource "grafana_synthetic_monitoring_check" "brief" {
   probes    = local.probe_ids
   frequency = 300000 # 5 minutes
   timeout   = 10000
-  labels    = { service = "dwellwise", check = "brief" }
+  labels    = { service = "dwellwise", kind = "brief" } # "check" is a reserved label name
 
   settings {
     http {
