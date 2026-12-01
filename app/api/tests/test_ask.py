@@ -569,3 +569,12 @@ def test_a_number_the_user_wrote_in_words_may_be_repeated_but_not_a_judging_word
     chat = scripted([{"content": "Which county are your eight homes in?"}])
     result = asyncio.run(answer("I want to build eight homes.", None, chat, recorded({})))
     assert result["grounded"] is True and chat.script == []  # no rewrite asked for
+
+
+def test_source_markers_are_stripped_before_the_answer_is_checked():
+    marked = "Navan had 88 applications \u3010application_stats\u3011"
+    said = marked + " and 22 homes started \u30103\u2020L1-L5\u3011."
+    chat = scripted([{"content": said}])
+    result = asyncio.run(answer("Navan: 88 applications? 22 homes?", None, chat, recorded({})))
+    assert result["answer"] == "Navan had 88 applications and 22 homes started."
+    assert result["grounded"] is True  # the 3, 1 and 5 inside the marker were never figures
