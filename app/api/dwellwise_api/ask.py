@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import time
 from collections import defaultdict, deque
 from collections.abc import Awaitable, Callable
@@ -27,6 +28,10 @@ MAX_ROUNDS = 5
 MAX_REJECTED = 2  # rejected tool calls the model may retry after, within MAX_ROUNDS
 TOKEN_BUDGET = 15_000  # per question, checked before every model call; Groq's free tier is 200,000 a day
 SHORTLIST = "shortlist"  # the tool whose results the page shows as a table beside the answer
+# The model marks where a figure came from in lenticular brackets (【application_stats】, 【3†L1-L5】). The
+# page names its sources itself, so the markers go before the answer is checked: digits inside one are
+# not figures.
+MARKER = re.compile(r"[ \t]*\u3010[^\u3011\n]*\u3011")
 # Said again right after a shortlist result: the rule in SYSTEM alone was ignored on the live site.
 SHORTLIST_NOTE = (
     "The page shows that table, with every town and figure, under your answer. Do not list the towns: "
@@ -201,7 +206,7 @@ async def answer(
                 continue
         calls = message.get("tool_calls") or []
         if not calls:
-            text = (message.get("content") or "").strip()
+            text = MARKER.sub("", message.get("content") or "").strip()
             judged = forbidden(text, user)
             if judged and not rewrote:
                 rewrote = True
