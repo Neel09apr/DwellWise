@@ -48,5 +48,5 @@ minutes after the merge, so `GET /v1/settlements/{code}/brief` failed with
 - A change that adds a column ships the migration first: merged, then the
   pipeline run by hand, before any code that reads the column. DESIGN.md §6 says
   so (PR for M17b).
-- Add a brief to the synthetic checks (follow-up, Terraform in
-  `terraform/stacks/observability`).
+- Add a brief to the synthetic checks: done 1 December (`dwellwise-brief`, every
+  5 minutes, and the alert "Brief failing", with a runbook section).

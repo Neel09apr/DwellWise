@@ -81,6 +81,15 @@ locals {
       runbook   = "docs/runbooks/api-down.md"
       no_data   = "OK" # the query is empty while results arrive
     }
+    brief = {
+      name      = "Brief failing"
+      expr      = "1 - sum(rate(probe_all_success_sum{job=\"dwellwise-brief\"}[15m])) / sum(rate(probe_all_success_count{job=\"dwellwise-brief\"}[15m]))"
+      threshold = 0.5
+      for       = "5m"
+      summary   = "More than half of the brief checks in 15 minutes failed: briefs are broken while /health may be fine."
+      runbook   = "docs/runbooks/api-down.md"
+      no_data   = "OK" # covered by "Synthetic checks missing" for the probes as a whole
+    }
     missing = {
       name      = "Metrics missing"
       expr      = "absent_over_time(dwellwise_http_requests_total[20m])"
