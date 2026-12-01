@@ -13,6 +13,13 @@ it is not met. The numbers live in the Grafana dashboard "DwellWise service"
 | Latency | p95 under 800 ms on `/v1` routes | 10 minutes | API metrics scraped every minute (alert "Slow responses") |
 | Pipeline | 95% of nightly runs succeed | 30 days | The snapshot log and the workflow history |
 
+**A brief is checked too, outside the SLOs.** The same probes request Navan's
+brief (`/v1/settlements/11016/brief`) every 5 minutes; it must answer 200 with
+its precedents and protected sites. The alert "Brief failing" fires when more
+than half of those checks in 15 minutes fail. It exists because a brief once
+failed for 10 minutes while `/health` stayed green
+(`docs/incidents/2026-11-30-brief-read-a-column-before-it-existed.md`).
+
 **Why 14 days, not a month.** Grafana Cloud's free tier keeps metrics for 14
 days, so a longer window cannot be computed from them. 14 days is still long
 enough to smooth out a single bad night.
