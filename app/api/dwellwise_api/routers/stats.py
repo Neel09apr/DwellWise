@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from .. import building, stats
 from ..db import get_conn
 from ..months import MonthRange
-from ..place import AnyPlace, CountyOrIreland
+from ..place import AnyPlace
 from ..schemas import ApplicationStats, CommencementStats, ErrorBody
 
 router = APIRouter(prefix="/v1/stats", tags=["stats"])
@@ -22,13 +22,13 @@ Conn = Annotated[object, Depends(get_conn)]
 )
 def application_stats(
     conn: Conn,
-    place: CountyOrIreland,
+    place: AnyPlace,
     months: MonthRange,
     residential: Annotated[
         bool | None, Query(description="true: only applications that state dwellings")
     ] = None,
 ) -> ApplicationStats:
-    """Planning applications received each month, counted by their current decision class."""
+    """Applications received each month by current decision class: Ireland, a county or a town."""
     return stats.application_stats(conn, place, residential, months)
 
 

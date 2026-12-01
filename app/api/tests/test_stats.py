@@ -93,3 +93,13 @@ def test_the_stats_need_exactly_one_database_round_trip():
     assert (stats.totals.granted, stats.totals.refused, stats.totals.total) == (3, 1, 4)
     assert [(m.month, m.total) for m in stats.months] == [("2026-09", 0), ("2026-10", 4)]
     assert [(c.county, c.total) for c in stats.counties] == [("CORK", 3), ("MAYO", 1)]
+
+
+def test_a_town_reaches_the_query_and_the_answer_names_it():
+    from dwellwise_api.stats import application_stats
+
+    conn = CountingConn({**ROW, "rows": ROW["rows"][1:]})
+    town = Place(county="MAYO", settlement="3", settlement_name="Castlebar", counties=("MAYO",))
+    stats = application_stats(conn, town, None, Months.between("2026-10", "2026-10", TODAY))
+    assert (conn.params["county"], conn.params["settlement"]) == ("MAYO", "3")
+    assert (stats.county, stats.settlement, stats.settlement_name) == (None, "3", "Castlebar")

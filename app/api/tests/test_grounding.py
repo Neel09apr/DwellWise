@@ -27,3 +27,14 @@ def test_narrow_and_no_break_spaces_group_thousands_but_ordinary_spaces_do_not()
     assert numbers("8 110") == {Decimal("8"), Decimal("110")}
     assert numbers("code 1") == {Decimal("1")}  # not a group of three
     assert numbers("1 23") == {Decimal("1"), Decimal("23")}  # two digits after the space: not a group
+
+
+def test_a_spaced_number_passes_if_either_reading_is_in_the_data():
+    narrow = "\u202f"
+    asked = ["What would 8 homes of 110 m2 cost?"]
+    assert ungrounded(f"8{narrow}110 m2 each", asked) == set()  # 8 and 110, both asked about
+    assert ungrounded(f"\u20ac420{narrow}000", ['{"median": 420000}']) == set()  # thousands
+    assert ungrounded(f"8{narrow}110", ['{"homes": 8}']) == {Decimal("8110")}  # 110 is in neither reading
+    assert ungrounded(f"420{narrow}000", ['{"median": 420}']) == {Decimal("420000")}  # 000 is not a figure
+    assert ungrounded("8 110", asked) == set()  # an ordinary space: two numbers, as before
+    assert ungrounded(f"1{narrow}234{narrow}567 and 9", ['{"n": 1234567}']) == {Decimal("9")}

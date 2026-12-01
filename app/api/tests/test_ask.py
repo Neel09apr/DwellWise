@@ -72,6 +72,9 @@ def test_tool_calls_become_only_allow_listed_routes():
         "/v1/prices", {"settlement": "11016"},
     )  # fmt: skip
     assert request_for("application_stats", {"residential": True})[1] == {"residential": "true"}
+    assert request_for("application_stats", {"settlement": "11016"})[1] == {
+        "settlement": "11016"
+    }  # town figures
     with pytest.raises(KeyError):
         request_for("run_sql", {})
 
@@ -388,7 +391,7 @@ def test_a_refusal_logs_the_numbers_that_failed_and_never_the_question(caplog):
     assert json.loads(line) == {
         "event": "assistant_refused",
         "ungrounded": ["420"],
-        "verdicts": [],
+        "forbidden": [],
         "tools": ["sale_prices"],
         "rejected": [],
         "over_budget": False,
@@ -517,10 +520,10 @@ def test_after_a_shortlist_the_model_is_reminded_not_to_list_the_towns_and_only_
 
 
 def test_words_that_judge_a_figure_are_found_whole_and_in_any_case():
-    from dwellwise_api.grounding import verdicts
+    from dwellwise_api.grounding import forbidden
 
-    assert verdicts("Starts were Modest, then rose SHARPLY; many towns.") == ["many", "modest", "sharply"]
-    assert verdicts("Kilkenny shows 86 homes started; quietly, strength, steadiness, fewer.") == []
+    assert forbidden("Starts were Modest, then rose SHARPLY; many towns.") == ["many", "modest", "sharply"]
+    assert forbidden("Kilkenny shows 86 homes started; quietly, strength, steadiness, fewer.") == []
 
 
 def test_a_judging_answer_gets_one_rewrite_then_is_refused():
@@ -546,5 +549,23 @@ def test_a_judging_answer_gets_one_rewrite_then_is_refused():
     seen.clear()
     stubborn = chat_with(["A steady 67 homes.", "A steady 67 homes.", "never asked"])
     result = asyncio.run(answer(ask, None, stubborn, recorded({})))
-    assert result["answer"] == REFUSAL and result["verdicts"] == ["steady"]
+    assert result["answer"] == REFUSAL and result["forbidden"] == ["steady"]
     assert stubborn.script == ["never asked"]  # one rewrite only
+
+
+def test_numbers_in_words_and_internal_codes_are_forbidden_but_ordinary_words_are_not():
+    from dwellwise_api.grounding import forbidden
+
+    said = "In the last twelve months Navan (settlement code 11016) had three schemes; CODE: 7 too."
+    assert forbidden(said) == ["code 11016", "code: 7", "three", "twelve"]
+    assert forbidden("A one-off house, no one else, one of 2 towns; postcode R95; coded data.") == []
+
+
+def test_a_number_the_user_wrote_in_words_may_be_repeated_but_not_a_judging_word():
+    from dwellwise_api.grounding import forbidden
+
+    assert forbidden("Which county for your eight homes?", "I want to build eight homes.") == []
+    assert forbidden("Many towns, nine homes.", "How many homes? Eight.") == ["many", "nine"]
+    chat = scripted([{"content": "Which county are your eight homes in?"}])
+    result = asyncio.run(answer("I want to build eight homes.", None, chat, recorded({})))
+    assert result["grounded"] is True and chat.script == []  # no rewrite asked for

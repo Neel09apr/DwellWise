@@ -68,7 +68,9 @@ class CountyCounts(DecisionCounts):
 
 
 class ApplicationStats(BaseModel):
-    county: str | None  # None means all of Ireland
+    county: str | None  # None means all of Ireland, or a town (then settlement is set)
+    settlement: str | None = None  # CSO code
+    settlement_name: str | None = None
     residential: bool | None  # None means all applications
     from_month: str
     to_month: str

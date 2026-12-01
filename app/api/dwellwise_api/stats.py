@@ -21,9 +21,11 @@ def _counts(rows: list[dict]) -> dict:
 
 
 def application_stats(conn, place: Place, residential: bool | None, months: Months) -> ApplicationStats:
-    """Ireland or one county (``Place`` has resolved it). Each county in scope gets a row."""
-    name = place.county
-    data = repo.application_stats_data(conn, name, residential, months.first, months.end)
+    """Ireland, a county or a town (``Place`` has resolved it). Each county in scope gets a row; for a
+    town, its own county's row holds the town's counts."""
+    data = repo.application_stats_data(
+        conn, place.county, place.settlement, residential, months.first, months.end
+    )
     rows = data["rows"]
     by_month = [MonthCounts(month=m, **_counts([r for r in rows if r["month"] == m])) for m in months.each()]
 
@@ -32,7 +34,9 @@ def application_stats(conn, place: Place, residential: bool | None, months: Mont
     ]
 
     return ApplicationStats(
-        county=name,
+        county=place.asked_county,
+        settlement=place.settlement,
+        settlement_name=place.settlement_name,
         residential=residential,
         from_month=months.from_label,
         to_month=months.to_label,

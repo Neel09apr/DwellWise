@@ -58,9 +58,16 @@ TOOLS = {
         ),
         Tool(
             "application_stats",
-            "Planning applications per month by decision, for Ireland or one county.",
+            "Planning applications per month by decision, for Ireland, a county or a town. For a town, pass "
+            "settlement: the county's figures are the county's, not the town's.",
             "/v1/stats/applications",
-            {"county": COUNTY, "residential": {"type": "boolean"}, "from": MONTH, "to": MONTH},
+            {
+                "county": COUNTY,
+                "settlement": SETTLEMENT,
+                "residential": {"type": "boolean"},
+                "from": MONTH,
+                "to": MONTH,
+            },
         ),
         Tool(
             "commencement_stats",
