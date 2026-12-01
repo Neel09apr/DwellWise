@@ -13,7 +13,8 @@ from datetime import date
 from enum import StrEnum
 
 from . import repositories as repo
-from .developments import SPARSE_BELOW
+from .activity import CLASSES, SPARSE_BELOW
+from .activity import PLANNING_ATTRIBUTION as ATTRIBUTION
 from .schemas import (
     Brief,
     DecisionCounts,
@@ -23,7 +24,6 @@ from .schemas import (
     ProtectedSites,
     UnitReporting,
 )
-from .stats import ATTRIBUTION, CLASSES
 
 
 class Size(StrEnum):

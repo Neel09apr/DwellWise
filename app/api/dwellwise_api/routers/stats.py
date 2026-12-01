@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
-from .. import building, stats
+from .. import activity
 from ..db import get_conn
 from ..months import MonthRange
 from ..place import AnyPlace
@@ -29,7 +29,7 @@ def application_stats(
     ] = None,
 ) -> ApplicationStats:
     """Applications received each month by current decision class: Ireland, a county or a town."""
-    return stats.application_stats(conn, place, residential, months)
+    return activity.application_stats(conn, place, residential, months)
 
 
 @router.get(
@@ -39,4 +39,4 @@ def application_stats(
 )
 def commencement_stats(conn: Conn, place: AnyPlace, months: MonthRange) -> CommencementStats:
     """Homes whose construction started each month, from commencement notices, and the newest schemes."""
-    return building.commencement_stats(conn, place, months)
+    return activity.commencement_stats(conn, place, months)

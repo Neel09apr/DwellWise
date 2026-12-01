@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from dwellwise_api.building import commencement_stats
+from dwellwise_api.activity import commencement_stats
 from dwellwise_api.months import Months
 from dwellwise_api.place import Place
 

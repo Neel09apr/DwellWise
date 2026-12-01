@@ -2,13 +2,12 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { api, type Brief } from "../api/client";
-import { asSize, countsLine, SIZES, type Size, sizePhrase, sparseLine } from "../sizeText";
 import { nextSort, type SortState, sortRows } from "../sortText";
 import { dayLabel } from "../text";
 import { useResource } from "../useResource";
 import { SortHeader, sortMessage } from "./SortHeader";
 import { TableRegion } from "./TableRegion";
-import { decisionLabel } from "./planningText";
+import { asSize, countsLine, decisionLabel, SIZES, type Size, sizePhrase, sparseLine } from "./planningText";
 import { Failure, Loading } from "./Status";
 
 const FIGURES = [
