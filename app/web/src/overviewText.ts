@@ -44,12 +44,24 @@ export function townFigures(brief: Brief | null, starts: CommencementStats | nul
   const figures: Figure[] = [];
   if (brief) {
     const p = brief.precedents;
-    figures.push({
-      id: "precedents",
-      value: fmt.format(p.residential.granted),
-      label: `residential applications granted, ${p.years} years`,
-      detail: `${fmt.format(p.residential.refused)} refused, ${fmt.format(p.residential.pending)} pending`,
-    });
+    const sparse = p.sparse_units ?? [];
+    // A council that rarely states homes leaves its schemes out of the residential counts, so a grant
+    // count would be a false zero: the board gives every application and names the council instead.
+    figures.push(
+      sparse.length
+        ? {
+            id: "precedents",
+            value: fmt.format(p.all_applications),
+            label: `planning applications, ${p.years} years`,
+            detail: sparse.map((s) => `${s.authority} states homes on ${s.share}% of applications`).join("; "),
+          }
+        : {
+            id: "precedents",
+            value: fmt.format(p.residential.granted),
+            label: `residential applications granted, ${p.years} years`,
+            detail: `${fmt.format(p.residential.refused)} refused, ${fmt.format(p.residential.pending)} pending`,
+          },
+    );
   }
   if (starts)
     figures.push({

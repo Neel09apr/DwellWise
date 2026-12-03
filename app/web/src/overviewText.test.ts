@@ -108,6 +108,24 @@ describe("a brief's summary figures", () => {
     ]);
   });
 
+  it("gives every application, not a false zero, where a council rarely states homes", () => {
+    const sparse = {
+      ...brief,
+      precedents: {
+        years: 4,
+        residential: { ...decisions, granted: 0 },
+        all_applications: 640,
+        sparse_units: [{ authority: "Cork County Council", share: 2 }],
+      },
+    } as unknown as Brief;
+    expect(townFigures(sparse, null, null)[0]).toEqual({
+      id: "precedents",
+      value: "640",
+      label: "planning applications, 4 years",
+      detail: "Cork County Council states homes on 2% of applications",
+    });
+  });
+
   it("leaves out what has not loaded", () => {
     expect(townFigures(null, null, null)).toEqual([]);
     expect(townFigures(null, starts, null).map((f) => f.id)).toEqual(["building"]);
