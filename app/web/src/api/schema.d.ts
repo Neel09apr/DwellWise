@@ -264,6 +264,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sites/screen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Screen Site
+         * @description The public record within 1 km of a point or boundary the user marks. POST keeps the location out
+         *     of URLs and access logs; it is not stored, logged or cached.
+         */
+        post: operations["screen_site_v1_sites_screen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/assistant": {
         parameters: {
             query?: never;
@@ -549,6 +570,20 @@ export interface components {
             /** Homes */
             homes: number;
         };
+        /**
+         * MeetingQuestion
+         * @description A question for the section 247 meeting, written by code from one finding. Never advice.
+         */
+        MeetingQuestion: {
+            /** Topic */
+            topic: string;
+            /** Question */
+            question: string;
+            /** Because */
+            because: string;
+            /** Link */
+            link?: string | null;
+        };
         /** MonthCounts */
         MonthCounts: {
             /** Granted */
@@ -566,6 +601,61 @@ export interface components {
             /** Month */
             month: string;
         };
+        /** NearbyApplication */
+        NearbyApplication: {
+            /** Authority */
+            authority: string;
+            /** Application Number */
+            application_number: string;
+            /**
+             * Received
+             * Format: date
+             */
+            received: string;
+            /** Decided */
+            decided: string | null;
+            /** Decision */
+            decision: string | null;
+            /** Decision Class */
+            decision_class: string;
+            /** Units Stated */
+            units_stated: number | null;
+            /** Link */
+            link?: string | null;
+            /** Distance M */
+            distance_m: number;
+        };
+        /**
+         * NearbyApplications
+         * @description Residential applications within radius_m of the location, received since ``since``.
+         */
+        NearbyApplications: {
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Years */
+            years: number;
+            /** Radius M */
+            radius_m: number;
+            /** Size */
+            size?: string | null;
+            residential: components["schemas"]["DecisionCounts"];
+            /** All Applications */
+            all_applications: number;
+            /** Recent */
+            recent: components["schemas"]["NearbyApplication"][];
+            /**
+             * Sparse Units
+             * @default []
+             */
+            sparse_units: components["schemas"]["UnitReporting"][];
+            /** Captured At */
+            captured_at: string | null;
+            /** Attribution */
+            attribution: string;
+        };
         /** PointGeometry */
         PointGeometry: {
             /**
@@ -575,6 +665,35 @@ export interface components {
             type: string;
             /** Coordinates */
             coordinates: number[];
+        };
+        /** PointIn */
+        PointIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "Point";
+            /** Coordinates */
+            coordinates: [
+                number,
+                number
+            ];
+        };
+        /**
+         * PolygonIn
+         * @description One outer ring, closed (first and last positions equal), no holes.
+         */
+        PolygonIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "Polygon";
+            /** Coordinates */
+            coordinates: [
+                number,
+                number
+            ][][];
         };
         /**
          * PrecedentApplication
@@ -680,7 +799,7 @@ export interface components {
         };
         /**
          * ProtectedSite
-         * @description A SAC, SPA or NHA near the settlement, measured boundary to boundary.
+         * @description A SAC, SPA or NHA near the settlement (or the marked location), measured boundary to boundary.
          */
         ProtectedSite: {
             /** Designation */
@@ -753,6 +872,44 @@ export interface components {
             expected_end: string | null;
             /** Planning Ref */
             planning_ref: string | null;
+        };
+        /**
+         * Screen
+         * @description The public record around a location the user marks. Describes it; never a verdict, never a value.
+         */
+        Screen: {
+            /** County */
+            county: string;
+            settlement: components["schemas"]["ScreenSettlement"] | null;
+            /** Area M2 */
+            area_m2: number;
+            protected: components["schemas"]["ProtectedSites"];
+            applications: components["schemas"]["NearbyApplications"];
+            /** Questions */
+            questions: components["schemas"]["MeetingQuestion"][];
+            /** Pending */
+            pending: string[];
+            /** Note */
+            note: string;
+        };
+        /**
+         * ScreenRequest
+         * @description A location the user marks, in the body so it stays out of URLs and access logs.
+         */
+        ScreenRequest: {
+            /** Location */
+            location: components["schemas"]["PointIn"] | components["schemas"]["PolygonIn"];
+            /** Size */
+            size?: ("one" | "2-9" | "10-99" | "100-plus") | null;
+        };
+        /** ScreenSettlement */
+        ScreenSettlement: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Distance M */
+            distance_m: number;
         };
         /** SettlementDetail */
         SettlementDetail: {
@@ -1385,6 +1542,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    screen_site_v1_sites_screen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScreenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Screen"];
                 };
             };
             /** @description Unprocessable Content */

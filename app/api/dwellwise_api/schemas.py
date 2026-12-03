@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -263,7 +263,7 @@ class Precedents(BaseModel):
 
 
 class ProtectedSite(BaseModel):
-    """A SAC, SPA or NHA near the settlement, measured boundary to boundary."""
+    """A SAC, SPA or NHA near the settlement (or the marked location), measured boundary to boundary."""
 
     designation: str  # SAC | SPA | NHA
     site_code: str
@@ -287,6 +287,80 @@ class Brief(BaseModel):
     precedents: Precedents
     protected: ProtectedSites
     pending: list[str]  # sections whose data source has not landed yet
+
+
+# Longitude and latitude (WGS84) inside a box around the island of Ireland.
+Lng = Annotated[float, Field(ge=-11.0, le=-5.0)]
+Lat = Annotated[float, Field(ge=51.0, le=55.6)]
+
+
+class PointIn(BaseModel):
+    type: Literal["Point"]
+    coordinates: tuple[Lng, Lat]
+
+
+Ring = Annotated[list[tuple[Lng, Lat]], Field(min_length=4, max_length=200)]
+
+
+class PolygonIn(BaseModel):
+    """One outer ring, closed (first and last positions equal), no holes."""
+
+    type: Literal["Polygon"]
+    coordinates: Annotated[list[Ring], Field(min_length=1, max_length=1)]
+
+
+class ScreenRequest(BaseModel):
+    """A location the user marks, in the body so it stays out of URLs and access logs."""
+
+    location: Annotated[PointIn | PolygonIn, Field(discriminator="type")]
+    size: Literal["one", "2-9", "10-99", "100-plus"] | None = None  # the brief's sizes (brief.Size)
+
+
+class ScreenSettlement(BaseModel):
+    code: str
+    name: str
+    distance_m: int  # 0 when the location is inside or touches the town
+
+
+class NearbyApplication(PrecedentApplication):
+    distance_m: int  # from the location, rounded to 10 m; 0 on it
+
+
+class NearbyApplications(BaseModel):
+    """Residential applications within radius_m of the location, received since ``since``."""
+
+    since: date
+    years: int
+    radius_m: int
+    size: str | None = None
+    residential: DecisionCounts
+    all_applications: int  # every application within the radius, for context
+    recent: list[NearbyApplication]  # newest first
+    sparse_units: list[UnitReporting] = []  # councils nearby that rarely state a number of homes
+    captured_at: datetime | None
+    attribution: str
+
+
+class MeetingQuestion(BaseModel):
+    """A question for the section 247 meeting, written by code from one finding. Never advice."""
+
+    topic: str  # appropriate-assessment | part-v | wastewater
+    question: str
+    because: str  # the finding that raised it
+    link: str | None = None
+
+
+class Screen(BaseModel):
+    """The public record around a location the user marks. Describes it; never a verdict, never a value."""
+
+    county: str
+    settlement: ScreenSettlement | None  # the town it is in, else the nearest within 10 km
+    area_m2: int  # 0 for a point
+    protected: ProtectedSites
+    applications: NearbyApplications
+    questions: list[MeetingQuestion]
+    pending: list[str]  # layers not screened yet
+    note: str
 
 
 class ShortlistTown(BaseModel):

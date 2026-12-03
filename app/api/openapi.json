@@ -1008,6 +1008,48 @@
         }
       }
     },
+    "/v1/sites/screen": {
+      "post": {
+        "tags": [
+          "sites"
+        ],
+        "summary": "Screen Site",
+        "description": "The public record within 1 km of a point or boundary the user marks. POST keeps the location out\nof URLs and access logs; it is not stored, logged or cached.",
+        "operationId": "screen_site_v1_sites_screen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Screen"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/assistant": {
       "get": {
         "tags": [
@@ -1804,6 +1846,41 @@
         ],
         "title": "HomesCount"
       },
+      "MeetingQuestion": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "because": {
+            "type": "string",
+            "title": "Because"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "question",
+          "because"
+        ],
+        "title": "MeetingQuestion",
+        "description": "A question for the section 247 meeting, written by code from one finding. Never advice."
+      },
       "MonthCounts": {
         "properties": {
           "granted": {
@@ -1847,6 +1924,167 @@
         ],
         "title": "MonthCounts"
       },
+      "NearbyApplication": {
+        "properties": {
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          },
+          "application_number": {
+            "type": "string",
+            "title": "Application Number"
+          },
+          "received": {
+            "type": "string",
+            "format": "date",
+            "title": "Received"
+          },
+          "decided": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "decision_class": {
+            "type": "string",
+            "title": "Decision Class"
+          },
+          "units_stated": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units Stated"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "authority",
+          "application_number",
+          "received",
+          "decided",
+          "decision",
+          "decision_class",
+          "units_stated",
+          "distance_m"
+        ],
+        "title": "NearbyApplication"
+      },
+      "NearbyApplications": {
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date",
+            "title": "Since"
+          },
+          "years": {
+            "type": "integer",
+            "title": "Years"
+          },
+          "radius_m": {
+            "type": "integer",
+            "title": "Radius M"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "residential": {
+            "$ref": "#/components/schemas/DecisionCounts"
+          },
+          "all_applications": {
+            "type": "integer",
+            "title": "All Applications"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyApplication"
+            },
+            "type": "array",
+            "title": "Recent"
+          },
+          "sparse_units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitReporting"
+            },
+            "type": "array",
+            "title": "Sparse Units",
+            "default": []
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "since",
+          "years",
+          "radius_m",
+          "residential",
+          "all_applications",
+          "recent",
+          "captured_at",
+          "attribution"
+        ],
+        "title": "NearbyApplications",
+        "description": "Residential applications within radius_m of the location, received since ``since``."
+      },
       "PointGeometry": {
         "properties": {
           "type": {
@@ -1867,6 +2105,83 @@
           "coordinates"
         ],
         "title": "PointGeometry"
+      },
+      "PointIn": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Point",
+            "title": "Type"
+          },
+          "coordinates": {
+            "prefixItems": [
+              {
+                "type": "number",
+                "maximum": -5.0,
+                "minimum": -11.0
+              },
+              {
+                "type": "number",
+                "maximum": 55.6,
+                "minimum": 51.0
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Coordinates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "PointIn"
+      },
+      "PolygonIn": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Polygon",
+            "title": "Type"
+          },
+          "coordinates": {
+            "items": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "maximum": -5.0,
+                    "minimum": -11.0
+                  },
+                  {
+                    "type": "number",
+                    "maximum": 55.6,
+                    "minimum": 51.0
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array",
+              "maxItems": 200,
+              "minItems": 4
+            },
+            "type": "array",
+            "maxItems": 1,
+            "minItems": 1,
+            "title": "Coordinates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "PolygonIn",
+        "description": "One outer ring, closed (first and last positions equal), no holes."
       },
       "PrecedentApplication": {
         "properties": {
@@ -2236,7 +2551,7 @@
           "band"
         ],
         "title": "ProtectedSite",
-        "description": "A SAC, SPA or NHA near the settlement, measured boundary to boundary."
+        "description": "A SAC, SPA or NHA near the settlement (or the marked location), measured boundary to boundary."
       },
       "ProtectedSites": {
         "properties": {
@@ -2436,6 +2751,133 @@
         ],
         "title": "Scheme",
         "description": "A commencement notice for five homes or more. Smaller ones are counted, never listed."
+      },
+      "Screen": {
+        "properties": {
+          "county": {
+            "type": "string",
+            "title": "County"
+          },
+          "settlement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreenSettlement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area_m2": {
+            "type": "integer",
+            "title": "Area M2"
+          },
+          "protected": {
+            "$ref": "#/components/schemas/ProtectedSites"
+          },
+          "applications": {
+            "$ref": "#/components/schemas/NearbyApplications"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/MeetingQuestion"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "county",
+          "settlement",
+          "area_m2",
+          "protected",
+          "applications",
+          "questions",
+          "pending",
+          "note"
+        ],
+        "title": "Screen",
+        "description": "The public record around a location the user marks. Describes it; never a verdict, never a value."
+      },
+      "ScreenRequest": {
+        "properties": {
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PointIn"
+              },
+              {
+                "$ref": "#/components/schemas/PolygonIn"
+              }
+            ],
+            "title": "Location",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "Point": "#/components/schemas/PointIn",
+                "Polygon": "#/components/schemas/PolygonIn"
+              }
+            }
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "one",
+                  "2-9",
+                  "10-99",
+                  "100-plus"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "location"
+        ],
+        "title": "ScreenRequest",
+        "description": "A location the user marks, in the body so it stays out of URLs and access logs."
+      },
+      "ScreenSettlement": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "distance_m"
+        ],
+        "title": "ScreenSettlement"
       },
       "SettlementDetail": {
         "properties": {
