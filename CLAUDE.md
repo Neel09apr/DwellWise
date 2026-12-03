@@ -125,7 +125,7 @@ ops/           backup uptime probe (stdlib Python, .github/workflows/uptime.yml;
 deploy/        Helm chart for the app, installed on a throwaway kind cluster in CI
 ```
 
-## Status (29 November 2026)
+## Status (3 December 2026)
 
 | Milestone (DESIGN.md §14) | State |
 |---|---|
@@ -166,11 +166,13 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | UI: side list marks the notice in view (`aria-current`, native `:target-current` with an observer fallback); county and precedents tables sort by any column | Merged (PRs #83, #84) 28 Nov; `aria-current` fix for native highlighting (#84) verified live 29 Nov (Chrome 158) |
 | UI: zoom-safe headline sizes (every fluid font size mixes rem with vw, max at most 2.5× min) | Merged (PR #93); live 29 Nov, checked at 720 px: no overflow |
 | Dependencies: nine Dependabot updates (ruff, boto3, fastapi 0.165, web group incl. Vite 8, AWS provider 6.74, pinned actions); sentry-sdk 3 with `data_collection` keeping IPs, cookies, bodies and frame variables out | Merged (PRs #41, #85–#92); live 29 Nov (c277ca0) |
-| v3 M16: fuller assistant answers (an answer first, evidence in short paragraphs, periods and dates in words, a closing pointer to the brief; 250 words, shortlists 140) | Merged (PR #99); live 29 Nov. Numbers in digits, no size words, busy told apart from an outage (PR #100, live 29 Nov); judging words refused by code after one rewrite (PR #101, live 29 Nov); number words, codes and county-for-town figures; a narrow-spaced number read either way (PR #102, live 1 Dec); source markers stripped (in review) |
+| v3 M16: fuller assistant answers (an answer first, evidence in short paragraphs, periods and dates in words, a closing pointer to the brief; 250 words, shortlists 140) | Merged (PR #99); live 29 Nov. Numbers in digits, no size words, busy told apart from an outage (PR #100, live 29 Nov); judging words refused by code after one rewrite (PR #101, live 29 Nov); number words, codes and county-for-town figures; a narrow-spaced number read either way (PR #102, live 1 Dec); source markers stripped (PR #106, live 1 Dec) |
 | v3 M17a: scheme size bands and council file links (`?size=` on the brief's precedents, `link` per application, councils that rarely state units named) | Merged (PR #104); live 30 Nov after a 10-minute brief outage (the column shipped with the code; see docs/incidents/) |
 | v3 M17b: size buttons on the brief's planning precedents (size in the URL, the counts' wording, file links, no grant rate) | Merged (PR #105); live 30 Nov, checked on the deployed brief |
 | Code audit: activity modules merged (`activity.py`), size wording into `planningText.ts`, one test pinning the helpers copied across images | Merged (PR #107); live 1 Dec, endpoints checked |
-| 6. Operate: a brief in the synthetic checks (Navan's every 5 minutes from two probes) and the alert "Brief failing" | In review |
+| 6. Operate: a brief in the synthetic checks (Navan's every 5 minutes from two probes) and the alert "Brief failing" | Merged (PRs #108, #109); applied 1 Dec, first check 200 in 277 ms |
+| Brief board: every planning application, not a false zero, where the town's council rarely states homes (Mallow) | Merged (PR #110); live 3 Dec, Mallow and Navan checked |
+| v3 M18a: screening a marked location (`POST /v1/sites/screen`): its town, protected sites and applications within 1 km by size, questions for the section 247 meeting | In review |
 
 
 ## Next

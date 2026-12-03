@@ -418,3 +418,52 @@ def test_the_brief_counts_one_scheme_size_and_links_each_file(client):
     finally:
         with psycopg.connect(URL, autocommit=True) as conn:
             conn.execute("update dw.planning_application set units_stated = null, link = null")
+
+
+def test_screening_a_point_in_athy_finds_the_town_sites_and_applications_within_1_km(client):
+    body = {"location": {"type": "Point", "coordinates": list(ATHY)}, "size": "10-99"}
+    r = client.post("/v1/sites/screen", json=body)
+    assert r.status_code == 200, r.text
+    s = r.json()
+    assert s["county"] == "KILDARE"
+    assert s["settlement"] == {"code": "1", "name": "Athy", "distance_m": 0}
+    sites = [(p["designation"], p["band"]) for p in s["protected"]["sites"]]
+    assert sites == [("SAC", "touches"), ("SPA", "1km")]  # the NHA 3 km east is beyond 1 km
+    apps = s["applications"]
+    assert apps["all_applications"] == 3  # K1-K3; K4 is older than five years
+    assert apps["residential"]["total"] == 0  # none states 10 to 99 homes
+    assert [q["topic"] for q in s["questions"]] == ["appropriate-assessment", "part-v", "wastewater"]
+    every = client.post("/v1/sites/screen", json={"location": body["location"]}).json()["applications"]
+    assert (every["residential"]["granted"], every["residential"]["pending"]) == (1, 1)
+    assert all(a["distance_m"] % 10 == 0 for a in every["recent"])
+
+
+def test_screening_open_country_names_the_county_and_no_town_beyond_10_km(client):
+    s = client.post("/v1/sites/screen", json={"location": {"type": "Point", "coordinates": list(OPEN_MAYO)}})
+    assert s.status_code == 200, s.text
+    assert (s.json()["county"], s.json()["settlement"]) == ("MAYO", None)
+    near = client.post(
+        "/v1/sites/screen", json={"location": {"type": "Point", "coordinates": [-9.25, 53.86]}}
+    ).json()["settlement"]
+    assert near["name"] == "Castlebar" and 1000 < near["distance_m"] < 10_000
+
+
+def test_screening_refuses_the_sea_and_a_boundary_over_200_hectares(client):
+    sea = client.post("/v1/sites/screen", json={"location": {"type": "Point", "coordinates": [-10.5, 55.0]}})
+    assert sea.status_code == 422 and "county" in sea.json()["error"]["message"]
+    big = [[-7.0, 53.0], [-6.95, 53.0], [-6.95, 53.03], [-7.0, 53.03], [-7.0, 53.0]]  # about 1,000 ha
+    r = client.post("/v1/sites/screen", json={"location": {"type": "Polygon", "coordinates": [big]}})
+    assert r.status_code == 422 and "hectares" in r.json()["error"]["message"]
+    small = [[-6.995, 53.004], [-6.993, 53.004], [-6.993, 53.006], [-6.995, 53.006], [-6.995, 53.004]]
+    ok = client.post("/v1/sites/screen", json={"location": {"type": "Polygon", "coordinates": [small]}})
+    assert ok.status_code == 200 and 0 < ok.json()["area_m2"] < 200_000
+
+
+def test_a_boundary_smaller_than_the_grid_is_screened_at_its_centre(client):
+    tiny = [[-6.99, 53.005], [-6.98998, 53.005], [-6.98998, 53.00502], [-6.99, 53.00502], [-6.99, 53.005]]
+    r = client.post("/v1/sites/screen", json={"location": {"type": "Polygon", "coordinates": [tiny]}})
+    assert r.status_code == 200, r.text
+    assert (r.json()["area_m2"], r.json()["settlement"]["name"]) == (0, "Athy")
+    bowtie = [[-6.995, 53.004], [-6.993, 53.006], [-6.993, 53.004], [-6.995, 53.006], [-6.995, 53.004]]
+    r = client.post("/v1/sites/screen", json={"location": {"type": "Polygon", "coordinates": [bowtie]}})
+    assert r.status_code == 200 and r.json()["area_m2"] > 0
