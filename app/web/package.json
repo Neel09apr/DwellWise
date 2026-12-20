@@ -10,22 +10,22 @@
     "gen:api": "openapi-typescript ../api/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.0",
-    "maplibre-gl": "6.19.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "maplibre-gl": "6.22.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router-dom": "7.18.7"
+    "react-router-dom": "7.18.8"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
-    "jsdom": "31.0.1",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.3.0",
     "openapi-typescript": "7.13.0",
     "typescript": "5.9.3",
-    "vite": "8.3.8",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   }
 }
