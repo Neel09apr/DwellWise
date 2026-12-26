@@ -1,4 +1,5 @@
 import json
+import urllib.error
 
 import pytest
 
@@ -89,3 +90,32 @@ def test_a_layer_asks_for_its_own_fields_order_filter_and_simplification():
         "maxAllowableOffset=0.0001",
     ):
         assert part in url
+
+
+def test_keyset_paging_asks_for_the_rows_after_the_last_one_seen():
+    service = FakeService(
+        [
+            {"features": [feature(1), feature(7)], "properties": {"exceededTransferLimit": True}},
+            {"features": [feature(9)]},
+        ]
+    )
+    layer = Layer("https://example.test/0", ("ID",), "ID", "A = 1 OR B = 2", keyset=True)
+    assert [f["properties"]["ID"] for f in layer(opener=service, sleep=no_sleep)["features"]] == [1, 7, 9]
+    assert "where=A+%3D+1+OR+B+%3D+2&" in service.urls[0]
+    assert "where=%28A+%3D+1+OR+B+%3D+2%29+AND+ID+%3E+7&" in service.urls[1]  # the filter still holds
+    assert all("resultOffset=0" in url for url in service.urls)
+
+
+def test_a_spent_quota_is_waited_out_and_other_failures_are_retried_quickly():
+    waits: list[float] = []
+    body = {"error": {"code": 429, "message": "Too many requests."}}
+    http = urllib.error.HTTPError("https://example.test/0", 429, "Too Many Requests", None, None)
+    for responses, expected in (
+        ([body, {"error": {"code": 400}}, {"features": []}], [60, 2]),
+        ([http, OSError("reset"), {"features": []}], [60, 2]),
+    ):
+        waits.clear()
+        fetch_features(
+            "https://example.test/0", ["ID"], "ID", opener=FakeService(responses), sleep=waits.append
+        )
+        assert waits == expected

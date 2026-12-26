@@ -241,6 +241,7 @@ file, which makes backfills and bug fixes cheap. What to do when it fails:
 | National Planning Applications (Department of Housing, ArcGIS REST) | Applications and decisions | CC BY 4.0 |
 | Tailte Éireann settlement boundaries | Settlement polygons | CC BY 4.0, attribution "© Tailte Éireann" |
 | NPWS designated areas (ArcGIS REST, the service named on npws.ie) | SAC, SPA and NHA boundaries, one source each | CC BY 4.0 |
+| Sites and Monuments Record, National Monuments Service (ArcGIS REST) | One point per recorded monument, with its class and county (M18b) | CC BY 4.0 |
 | Building Commencement and Completion Data, National Building Control Office (one CSV, refreshed each morning) | Residential commencement notices since 2020, one row per notice (M9) | CC BY 4.0 |
 | CSO PxStat tables HPM04 (by Eircode routing key) and HPM05 (by county and council area) | Monthly sales, median and mean price of homes bought by households, all and new, since 2020 (M10) | CC BY 4.0 (CSO copyright policy) |
 
@@ -254,6 +255,15 @@ nothing smaller. Two councils are spelt differently from the planning dataset
 and are mapped by name; an unknown council or an impossible start date rejects
 the run. This is the source that is fresh to the previous night: the planning
 dataset itself runs about ten days behind, and the dashboard says so.
+
+**Recorded monuments (M18b).** 151,308 records on 26 December 2026; the service
+was last updated in June 2026. 10,879 of them (7%, from 1% in Meath to 23% in Laois)
+are published at a dummy point, ITM (0, 0). They are kept in `dw.monument` with no
+location, so a screen can say how many records in the county it could not place:
+"none nearby" is only true of the rest. A point is not a monument's extent. The
+service counts requests by the minute, so the reader waits a minute after a 429, and
+it pages by record number: paging by offset took 12 to 39 seconds a page, by number
+the whole layer takes about 35 seconds.
 
 ## 7. API
 
@@ -940,6 +950,8 @@ Decided 3 December 2026 (grilled before building; every layer's licence checked 
   distances. The pin lives in the page's memory only, never in the URL, a link or browser storage, so
   a screening cannot be shared by its address; the starting town and the scheme size may be in the URL.
   OpenFreeMap serves the map's tiles, so it can see the area viewed, and the page says so.
+- **M18b, monuments:** the table and its source ship first (`dw.monument`, §6); the screen reads
+  them in the next pull request, after a pipeline run, and must name the records it cannot place.
 
 **M19. Permit costs.** The cost page fills in two lines the user now types:
 
