@@ -421,7 +421,8 @@ def test_the_brief_counts_one_scheme_size_and_links_each_file(client):
 
 
 def test_screening_a_point_in_athy_finds_the_town_sites_and_applications_within_1_km(client):
-    body = {"location": {"type": "Point", "coordinates": list(ATHY)}, "size": "10-99"}
+    # in the town, about 340 m east of its applications and 840 m west of the SPA
+    body = {"location": {"type": "Point", "coordinates": [-6.985, 53.005]}, "size": "10-99"}
     r = client.post("/v1/sites/screen", json=body)
     assert r.status_code == 200, r.text
     s = r.json()
@@ -429,13 +430,14 @@ def test_screening_a_point_in_athy_finds_the_town_sites_and_applications_within_
     assert s["settlement"] == {"code": "1", "name": "Athy", "distance_m": 0}
     sites = [(p["designation"], p["band"]) for p in s["protected"]["sites"]]
     assert sites == [("SAC", "touches"), ("SPA", "1km")]  # the NHA 3 km east is beyond 1 km
+    assert 800 <= s["protected"]["sites"][1]["distance_m"] <= 880
     apps = s["applications"]
     assert apps["all_applications"] == 3  # K1-K3; K4 is older than five years
     assert apps["residential"]["total"] == 0  # none states 10 to 99 homes
     assert [q["topic"] for q in s["questions"]] == ["appropriate-assessment", "part-v", "wastewater"]
     every = client.post("/v1/sites/screen", json={"location": body["location"]}).json()["applications"]
     assert (every["residential"]["granted"], every["residential"]["pending"]) == (1, 1)
-    assert all(a["distance_m"] % 10 == 0 for a in every["recent"])
+    assert all(300 <= a["distance_m"] <= 380 and a["distance_m"] % 10 == 0 for a in every["recent"])
 
 
 def test_screening_open_country_names_the_county_and_no_town_beyond_10_km(client):
