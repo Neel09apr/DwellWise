@@ -903,6 +903,38 @@ not stored, logged or cached by location. The result, all from code:
 Coordinates are rounded to about 10 m before any query. Zoning (the national
 generalised zoning layer) is added only if its licence allows reuse.
 
+Decided 3 December 2026 (grilled before building; every layer's licence checked first):
+
+- **The location** is a GeoJSON Point or a Polygon of one ring (at most 200 positions, at most
+  200 ha), longitude and latitude inside a box around Ireland. It is moved to ITM and snapped to a
+  10 m grid before any join. The first page takes a pin; drawing a boundary waits until it is needed.
+- **One radius, 1 km, for every layer.** Each finding is "on the location" or a distance rounded to
+  10 m. The town is the one the location is in, else the nearest boundary within 10 km with its
+  distance, else the county alone. A location in no county is refused.
+- **Size** is the brief's optional `size` (M17 bands); applications within 1 km are counted by
+  decision class, never as a rate, and the councils nearby that rarely state homes are named.
+- **Questions for the section 247 meeting** come from a fixed table in code, each naming the finding
+  that raised it: a SAC or SPA within 1 km (is screening for appropriate assessment needed?), 10 or
+  more homes (Part V), 2 or more homes (a Confirmation of Feasibility from Uisce Éireann, linked to the
+  capacity register, whose ratings are never copied).
+- **Layers and licences** (checked 3 December 2026; all CC BY 4.0 unless said): the EPA Radon Risk
+  Map (its server challenges automated requests and it is never updated, so one dated snapshot in
+  Supabase Storage; worded as the predicted share of homes in the area above 200 Bq/m³, never the
+  site); GSI landslide susceptibility (queried from GSI's map service, shown with its 1:50,000 scale
+  and data age; dropped if the service will not answer queries); the National Monuments Service's
+  Sites and Monuments Record (points, each linked to the Historic Environment Viewer; its zone
+  polygons are not screening areas and stay out); the Department of Housing's generalised zoning
+  (non-statutory, said so, with the plan's name and dates and the council's own zone code; Donegal is
+  missing). Out: NIAH until its web terms are read, protected structures (council by council only),
+  the wastewater registers (all rights reserved: linked, never copied), OPW flood maps (CC BY-NC-ND).
+- **Pull requests:** M18a, the API from data already loaded (town, protected sites, applications,
+  questions); M18b, each new layer in its own schema PR, then a pipeline run, then the code that reads
+  it (§6), zoning last; M18c, the `/sites` page, linked from the header and each brief.
+- **M18a as built:** `POST /v1/sites/screen` (`screen.py`, one query in
+  `repositories.site_screen`) returns the county, the town, the area of a boundary, protected sites
+  and applications within 1 km, the questions, and the layers still pending (monuments, radon,
+  landslide, zoning). The request-log line holds the route, never the body.
+
 **M19. Permit costs.** The cost page fills in two lines the user now types:
 
 - The planning application fee, computed by code from the fee classes in the

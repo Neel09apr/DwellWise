@@ -257,6 +257,106 @@ def settlement_brief(
         return cur.fetchone()
 
 
+def site_screen(
+    conn,
+    geojson: str,
+    since,
+    limit: int,
+    near_m: int,
+    town_m: int,
+    max_area_m2: int,
+    homes: tuple[int, int] | None = None,
+    sparse_below: int = 10,
+) -> dict:
+    """The record around one marked location, in one round trip.
+
+    ``geojson`` is a WGS84 Point or Polygon. It is moved to ITM and snapped to a 10 m grid before any
+    join, so nothing finer than that is ever queried. A polygon larger than ``max_area_m2`` matches
+    nothing (``area_m2`` says why). Distances are rounded to 10 m.
+    """
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """
+            with raw as (
+                select ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(%(geojson)s), 4326), 2157) as r
+            ), snapped as (
+                -- a boundary keeps only its polygon parts (a self-crossing ring becomes two)
+                select r, case when ST_Dimension(r) = 0 then ST_SnapToGrid(r, 10)
+                               else ST_CollectionExtract(ST_MakeValid(ST_SnapToGrid(r, 10)), 3) end as g
+                from raw
+            ), given as (
+                -- a boundary smaller than the grid collapses: screen its centre instead
+                select case when g is null or ST_IsEmpty(g) then ST_SnapToGrid(ST_Centroid(r), 10)
+                            else g end as g
+                from snapped
+            ), loc as (
+                select g from given where ST_Area(g) <= %(max_area)s
+            ), apps as (
+                select a.authority, a.application_number, a.received, a.decided, a.decision,
+                       a.decision_class, a.units_stated, a.residential, a.link,
+                       (round(ST_Distance(a.location, loc.g) / 10) * 10)::int as distance_m
+                from dw.planning_application a, loc
+                where ST_DWithin(a.location, loc.g, %(near)s) and a.received >= %(since)s
+            ), sized as (
+                select * from apps
+                where residential
+                  and (%(low)s::int is null
+                       or greatest(coalesce(units_stated, 1), 1) between %(low)s and %(high)s)
+            )
+            select
+                (select coalesce(round(ST_Area(g)), 0)::int from given) as area_m2,
+                -- the county under the location, else the nearest within 1 km (coastlines are simplified)
+                (select c.name from dw.county c, loc
+                 where ST_DWithin(c.boundary, ST_PointOnSurface(loc.g), 1000)
+                 order by ST_Distance(c.boundary, ST_PointOnSurface(loc.g)), c.name limit 1) as county,
+                (select json_build_object('code', s.code, 'name', s.name,
+                        'distance_m', (round(ST_Distance(s.boundary, loc.g) / 10) * 10)::int)
+                 from dw.settlement s, loc
+                 where ST_DWithin(s.boundary, loc.g, %(town)s)
+                 order by ST_Distance(s.boundary, loc.g), s.code limit 1) as settlement,
+                (select coalesce(json_object_agg(decision_class, n), '{}')
+                 from (select decision_class, count(*) as n from sized group by 1) c) as residential,
+                (select count(*)::int from apps) as all_total,
+                (select coalesce(json_agg(r), '[]') from (
+                    select authority, application_number, received, decided, decision, decision_class,
+                           units_stated, link, distance_m
+                    from sized
+                    order by received desc, application_number
+                    limit %(limit)s) r) as recent,
+                (select coalesce(json_agg(json_build_object('authority', authority, 'share', share)
+                    order by authority), '[]') from (
+                    select a.authority, round(avg((a.units_stated is not null)::int) * 100)::int as share
+                    from dw.planning_application a
+                    where a.received >= %(since)s and a.authority in (select authority from apps)
+                    group by a.authority) g
+                 where share < %(sparse_below)s) as sparse_units,
+                (select max(fetched_at) from dw.snapshot where source = 'planning' and status = 'loaded')
+                    as captured_at,
+                (select coalesce(json_agg(p order by p.distance_m, p.designation, p.site_code), '[]') from (
+                    select ps.designation, ps.site_code, ps.name, ps.url,
+                           (round(ST_Distance(ps.boundary, loc.g) / 10) * 10)::int as distance_m
+                    from dw.protected_site ps, loc
+                    where ST_DWithin(ps.boundary, loc.g, %(near)s)) p) as protected,
+                (select min(latest) from (
+                    select max(fetched_at) as latest from dw.snapshot
+                    where source in ('sac', 'spa', 'nha') and status = 'loaded' group by source) l)
+                    as protected_captured_at
+            """,
+            {
+                "geojson": geojson,
+                "since": since,
+                "limit": limit,
+                "near": near_m,
+                "town": town_m,
+                "max_area": max_area_m2,
+                "sparse_below": sparse_below,
+                "low": homes[0] if homes else None,
+                "high": homes[1] if homes else None,
+            },
+        )
+        return cur.fetchone()
+
+
 def development_points(conn, county: str | None, min_homes: int, days: int, sparse_below: int) -> dict:
     """Schemes of at least ``min_homes`` homes on a map, in one round trip.
 
