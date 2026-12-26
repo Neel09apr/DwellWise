@@ -1,10 +1,10 @@
 """Screening a location the user marks (DESIGN.md §17, M18): the record within 1 km of it.
 
-From data already loaded: the town it is in or nearest to, protected sites, recorded monuments, and
-planning applications by scheme size; then the questions those findings raise for the council's section
-247 meeting, written by code. It describes the location's surroundings; it never says whether permission
-would be granted and never values the land. The location is not stored, logged or cached: it travels in
-the request body and is snapped to a 10 m grid before any query.
+From data already loaded: the town it is in or nearest to, protected sites, recorded monuments, radon
+areas, and planning applications by scheme size; then the questions those findings raise for the
+council's section 247 meeting, written by code. It describes the location's surroundings; it never says
+whether permission would be granted and never values the land. The location is not stored, logged or
+cached: it travels in the request body and is snapped to a 10 m grid before any query.
 """
 
 from __future__ import annotations
@@ -26,6 +26,8 @@ from .schemas import (
     NearbyApplications,
     ProtectedSite,
     ProtectedSites,
+    Radon,
+    RadonArea,
     Screen,
     ScreenRequest,
     ScreenSettlement,
@@ -36,7 +38,11 @@ DECIMALS = 4  # longitude and latitude to about 10 m before the query; ITM snaps
 NEAR_M = 1000  # one radius for every layer
 TOWN_M = 10_000  # beyond this, no town is named: only the county
 MAX_AREA_M2 = 2_000_000  # 200 ha, about a township
-PENDING_LAYERS = ["radon", "landslide", "zoning"]
+PENDING_LAYERS = ["landslide", "zoning"]
+RADON_ATTRIBUTION = (
+    "Radon Risk Map of Ireland (26 December 2026), Environmental Protection Agency. CC BY 4.0."
+)
+RADON_GAP_M = 100  # simplified areas can leave thin gaps between them; a wider one is a real blank on the map
 MONUMENT_ATTRIBUTION = "Sites and Monuments Record, National Monuments Service. CC BY 4.0."
 MONUMENT_RECORD = (  # the Historic Environment Viewer at one record, as the Service links it
     "https://heritagedata.maps.arcgis.com/apps/webappviewer/index.html"
@@ -100,6 +106,7 @@ def screen(conn, request: ScreenRequest, today: date) -> Screen:
             captured_at=found["captured_at"],
             attribution=MONUMENT_ATTRIBUTION,
         ),
+        radon=radon([RadonArea(**a) for a in data["radon"]]),
         applications=NearbyApplications(
             since=since,
             years=PRECEDENT_YEARS,
@@ -115,6 +122,17 @@ def screen(conn, request: ScreenRequest, today: date) -> Screen:
         questions=questions(sites, nearest, size),
         pending=PENDING_LAYERS,
         note=NOTE,
+    )
+
+
+def radon(areas: list[RadonArea]) -> Radon:
+    """The statement for the location's own area, and any of higher risk nearby. ``areas``: nearest first."""
+    own = areas[0].one_in if areas and areas[0].distance_m <= RADON_GAP_M else None
+    return Radon(
+        radius_m=NEAR_M,
+        one_in=own,
+        higher=[a for a in areas if own is None or a.one_in < own],
+        attribution=RADON_ATTRIBUTION,
     )
 
 

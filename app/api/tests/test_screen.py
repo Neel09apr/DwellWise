@@ -7,8 +7,8 @@ import pytest
 from pydantic import ValidationError
 
 from dwellwise_api.brief import Size
-from dwellwise_api.schemas import ProtectedSite, ScreenRequest
-from dwellwise_api.screen import MAX_AREA_M2, Refused, questions, screen
+from dwellwise_api.schemas import ProtectedSite, RadonArea, ScreenRequest
+from dwellwise_api.screen import MAX_AREA_M2, Refused, questions, radon, screen
 
 from .test_stats import CountingConn
 
@@ -46,6 +46,7 @@ ROW = {
         },
     ],  # fmt: skip
     "protected_captured_at": None,
+    "radon": [{"one_in": 10, "distance_m": 0}, {"one_in": 5, "distance_m": 380}],
     "monuments": {
         "total": 12,
         "nearest": [
@@ -77,7 +78,7 @@ def test_one_round_trip_with_the_location_as_geojson_and_the_size_as_bounds():
     assert s.applications.recent[0].distance_m == 340
     assert [(p.site_code, p.band) for p in s.protected.sites] == [("000009", "touches"), ("004001", "1km")]
     assert [q.topic for q in s.questions] == ["appropriate-assessment", "archaeology", "part-v", "wastewater"]
-    assert s.pending == ["radon", "landslide", "zoning"]
+    assert s.pending == ["landslide", "zoning"]
 
 
 def test_no_town_within_10_km_names_only_the_county():
@@ -170,9 +171,25 @@ def test_no_monument_nearby_raises_no_archaeology_question():
     assert s.monuments.unplaced == 31  # still said: these could be anywhere in the county
 
 
-def test_the_monuments_credit_is_the_pipelines():
+def test_the_credits_are_the_pipelines():
     from dwellwise_pipeline.sources import SOURCES
 
-    from dwellwise_api.screen import MONUMENT_ATTRIBUTION
+    from dwellwise_api.screen import MONUMENT_ATTRIBUTION, RADON_ATTRIBUTION
 
     assert SOURCES["monuments"].attribution == MONUMENT_ATTRIBUTION
+    assert SOURCES["radon"].attribution == RADON_ATTRIBUTION
+
+
+def test_radon_is_the_locations_own_area_and_any_higher_risk_nearby():
+    s = screen(CountingConn(ROW), ScreenRequest(**POINT), TODAY)
+    assert (s.radon.one_in, [(a.one_in, a.distance_m) for a in s.radon.higher]) == (10, [(5, 380)])
+
+    def read(*areas):
+        found = radon([RadonArea(one_in=n, distance_m=d) for n, d in areas])
+        return found.one_in, [a.one_in for a in found.higher]
+
+    assert read((5, 0), (10, 900)) == (5, [])  # lower risk nearby is not listed
+    assert read((20, 0), (5, 170), (10, 540)) == (20, [5, 10])
+    assert read((20, 100), (10, 110)) == (20, [10])  # in a thin gap: the nearest area's statement
+    assert read((20, 110), (10, 300)) == (None, [20, 10])  # a real blank: no statement, but what is near
+    assert read() == (None, [])

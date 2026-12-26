@@ -27,6 +27,7 @@ const SCREEN = {
     captured_at: "2026-12-20T03:00:00Z",
     attribution: "NPWS.",
   },
+  radon: { radius_m: 1000, one_in: 10, higher: [{ one_in: 5, distance_m: 380 }], attribution: "Radon Risk Map." },
   monuments: {
     radius_m: 1000,
     total: 36,
@@ -60,7 +61,7 @@ const SCREEN = {
     attribution: "National Planning Applications.",
   },
   questions: [{ topic: "wastewater", question: "Is there capacity?", because: "The register.", link: "https://x.ie/" }],
-  pending: ["radon"],
+  pending: ["landslide"],
   note: "Not planning advice.",
 };
 
@@ -139,7 +140,9 @@ describe("SitesPage", () => {
     expect(apps.getByText("240 m")).toBeTruthy();
     expect(screen.getByText("Is there capacity?")).toBeTruthy();
     const missing = within(screen.getByRole("heading", { name: "Not screened" }).closest("section")!);
-    for (const layer of ["Radon", /Flooding/]) expect(missing.getByText(layer)).toBeTruthy();
+    for (const layer of ["Landslide susceptibility", /Flooding/]) expect(missing.getByText(layer)).toBeTruthy();
+    // "likely" is the EPA's own word about homes; nowhere else may the page speak of likelihood.
+    screen.getByRole("heading", { name: "Radon" }).closest("section")!.remove();
     expect(document.body.textContent).not.toMatch(/\d%|likely|chance/i);
   });
 
@@ -160,6 +163,18 @@ describe("SitesPage", () => {
     await screen.findByText("No recorded monument with a published location lies within 1 km.");
     expect((await notice()).getByText(/^1 record in County Meath gives no location, so it is not/)).toBeTruthy();
     expect(screen.queryByRole("table", { name: /Recorded monuments/ })).toBeNull();
+  });
+
+  it("gives the EPA's statement for the area and any higher risk nearby, or says there is none", async () => {
+    show();
+    fireEvent.click(await screen.findByText("click the map"));
+    const notice = (await screen.findByRole("heading", { name: "Radon" })).closest("section")!;
+    expect(notice.textContent).toContain("About 1 in 10 homes in this area is likely to have high radon levels.");
+    expect(notice.textContent).toContain("380 m away, the map says about 1 in 5.");
+    expect(notice.textContent).toContain("never a reading for a site");
+    answer = () => Response.json({ ...SCREEN, radon: { ...SCREEN.radon, one_in: null, higher: [] } });
+    type("53.7, -6.7");
+    expect(await screen.findByText("The map makes no statement for this location.")).toBeTruthy();
   });
 
   it("asks again with the chosen size, which may be in the URL", async () => {

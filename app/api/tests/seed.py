@@ -28,7 +28,8 @@ def seed(conn, name: str, rows: list[dict]) -> str:
     source = SOURCES[name]
     snapshot = str(uuid.uuid4())
     with conn.transaction():
-        register(conn, source)
+        if source.nightly:  # as run_source does: a one-off copy is not registered
+            register(conn, source)
         conn.execute(
             "insert into dw.snapshot (id, source, fetched_at, raw_uri, sha256, rows_loaded, status) "
             "values (%s, %s, now(), 'test://', 'x', %s, 'loaded')",

@@ -41,7 +41,6 @@ export function whereLine(screen: Pick<Screen, "county" | "settlement">): string
 
 /** A layer the screen does not cover yet, in words. */
 const LAYERS: Record<string, string> = {
-  radon: "Radon",
   landslide: "Landslide susceptibility",
   zoning: "Zoning",
 };
@@ -54,6 +53,10 @@ const LINKS: Record<string, string> = {
   wastewater: "Uisce Éireann's capacity register",
 };
 export const questionLink = (topic: string): string => LINKS[topic] ?? "The source";
+
+/** The EPA's own statement for an area, as its map words it. */
+export const radonLine = (oneIn: number): string =>
+  `About 1 in ${oneIn} homes in this area is likely to have high radon levels.`;
 
 /** What the county's records without a location mean for a location in it; nothing when there are none. */
 export function unplacedLine(unplaced: number, county: string): string | null {

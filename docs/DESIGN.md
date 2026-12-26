@@ -939,7 +939,7 @@ Decided 3 December 2026 (grilled before building; every layer's licence checked 
   capacity register, whose ratings are never copied).
 - **Layers and licences** (checked 3 December 2026; all CC BY 4.0 unless said): the EPA Radon Risk
   Map (its server challenges automated requests and it is never updated, so one dated copy,
-  published as a release of this repository; worded as the predicted share of homes in the area above 200 Bq/m³, never the
+  published as a release of this repository; worded in the map's own statement about homes in the area, never the
   site); GSI landslide susceptibility (queried from GSI's map service, shown with its 1:50,000 scale
   and data age; dropped if the service will not answer queries); the National Monuments Service's
   Sites and Monuments Record (points, each linked to the Historic Environment Viewer; its zone
@@ -964,6 +964,10 @@ Decided 3 December 2026 (grilled before building; every layer's licence checked 
   them in the next pull request, after a pipeline run, and must name the records it cannot place.
 - **M18b, radon:** the table and its source ship first (`dw.radon_area`, §6); the screen reads them
   in the next pull request, once the map is loaded.
+- **M18b, radon, as built:** the screen gives the EPA's statement for the area the location is in
+  (the nearest area within 100 m where a thin gap was left, otherwise "no statement"), and any area of
+  higher risk within 1 km with its distance. It is worded as a prediction for the area, and raises no
+  section 247 question: radon protection belongs to the building regulations, which have a separate EPA map.
 - **M18b, monuments, as built:** the screen returns how many records lie within 1 km, the nearest
   ten (central Dublin has 684), each linked to the Historic Environment Viewer, and how many of the
   county's records give no location; the page says that number even when none is nearby. One within
