@@ -125,6 +125,8 @@ def test_questions_follow_findings_and_size_only():
     assert [q.topic for q in aa] == ["appropriate-assessment"]
     assert aa[0].because == "Bog (SPA) is 480 m away."
     assert questions([site("SAC", 0)], None)[0].because == "Bog (SAC) is on the location."
+    named = site("SAC", 0).model_copy(update={"name": "Bog SAC"})  # as the NPWS publishes most names
+    assert questions([named], None)[0].because == "Bog SAC is on the location."
     assert [q.topic for q in questions([], Size.ONE)] == []
     assert [q.topic for q in questions([], Size.SMALL)] == ["wastewater"]
     assert [q.topic for q in questions([], Size.MEDIUM)] == ["part-v", "wastewater"]

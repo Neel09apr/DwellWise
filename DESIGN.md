@@ -138,7 +138,7 @@ corners; the board adds the statutory notice's printed 2px ink border, inset 20p
 
 - **Board** (`Board.tsx`): title, place line, prescribed lines (a ruled list; each line is the figure in heavy
   type inline in a full statement, its detail in brackets, linking to its notice), foot line. `disclaimer={false}`
-  on boards showing the user's own figures (the cost estimate).
+  on boards about the user's own figures or location (the cost estimate, screening), which carry their own foot line.
 - **Notice**: any `section` in a `.notices` column. Heading in heavy capitals with the 3px rule; an "about" line
   in muted text; its source and capture date at its foot.
 - **Controls**: inputs, selects, the search and question boxes are ruled boxes (1.5px ink) on white; buttons are
@@ -146,7 +146,9 @@ corners; the board adds the statutory notice's printed 2px ink border, inset 20p
 - **Side list** (`PageRail.tsx`): marks the notice in view in bold with a 2px underline (never colour alone) and
   `aria-current`; natively with `scroll-target-group` where supported, otherwise an IntersectionObserver on the
   line across the middle of the screen.
-- **Size buttons** (`PlanningPrecedents.tsx`, M17b): a row of ruled boxes in heavy capitals above a notice's
+- **Pin map** (`SiteMapCanvas.tsx`, M18c): the pale base map with one ink pin and a dashed ink ring at 1 km (a mark,
+  never a filled or coloured area). Everything a click or drag does is also a button or a text box under the map.
+- **Size buttons** (`SizePicker.tsx`, M17b): a row of ruled boxes in heavy capitals above a notice's
   counts; the chosen one is the black plate (an inversion, never a hue) with `aria-pressed`, and hover rings it
   yellow like any button. The choice lives in the URL. A caveat that changes how to read the counts (a council
   that rarely states homes) is a ruled statement in ink, before the counts.

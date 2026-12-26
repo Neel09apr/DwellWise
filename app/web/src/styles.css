@@ -304,3 +304,18 @@ th[aria-sort] button { color: var(--ink); }
 .size-picker button[aria-pressed="true"] { background: var(--ink); color: var(--notice); }
 .size-caveat { margin: 0 0 1rem; padding-left: 0.75rem; border-left: 3px solid var(--ink); font-weight: 600; max-width: 40rem; }
 .size-about { margin: 0.5rem 0 1rem; font-size: 0.9rem; max-width: 40rem; }
+
+/* M18c: screening a marked location. The map takes the pin; typed coordinates do the same without a pointer. */
+.map-pick .maplibregl-canvas-container.maplibregl-interactive { cursor: crosshair; }
+.site-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1.5rem; margin: 1rem 0 0; }
+.site-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; }
+.site-form label { display: grid; gap: 0.25rem; font-size: 0.9rem; }
+.site-form input { width: 14rem; max-width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 1.5px solid var(--ink); border-radius: 2px; background: var(--notice); color: var(--ink); font: 1rem var(--sans); }
+.site-form .cost-submit { margin: 0; }
+.site-where { margin: 1.25rem 0 0; font-size: 1rem; }
+.site-size { margin: 1.5rem 0 0.5rem; font-weight: 600; }
+.questions { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.questions li { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.questions strong, .questions span { display: block; }
+.questions strong { font-size: 1.25rem; line-height: 1.35; }
+.questions a { font-size: 0.9rem; }

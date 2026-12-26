@@ -1,0 +1,74 @@
+/** Words and sums for screening a marked location (docs/DESIGN.md §17, M18). */
+
+import type { Screen } from "./api/client";
+import { distanceLabel } from "./components/protectedText";
+import { titleCase } from "./text";
+
+/** A marked location, never finer than 4 decimals (about 10 m). */
+export type Pin = { lng: number; lat: number };
+
+const round = (n: number) => Math.round(n * 10_000) / 10_000;
+export const toPin = (lng: number, lat: number): Pin => ({ lng: round(lng), lat: round(lat) });
+
+/** Latitude first, as map apps write it. */
+export const pinLabel = (pin: Pin): string => `${pin.lat.toFixed(4)}, ${pin.lng.toFixed(4)}`;
+
+// The box the API accepts (schemas.py, Lng and Lat).
+const inIreland = ({ lng, lat }: Pin) => lng >= -11 && lng <= -5 && lat >= 51 && lat <= 55.6;
+
+/** "53.6530, -6.6850" as a pin, or why it is not one. */
+export function parsePin(text: string): Pin | string {
+  const parts = text.trim().split(/[\s,]+/);
+  const [lat, lng] = parts.map(Number);
+  if (parts.length !== 2 || lat === undefined || lng === undefined || !Number.isFinite(lat) || !Number.isFinite(lng))
+    return "Type a latitude and a longitude, for example 53.6530, -6.6850.";
+  const pin = toPin(lng, lat);
+  return inIreland(pin) ? pin : "That is not in Ireland. Latitude comes first, and longitude is negative.";
+}
+
+/** Whether a click on the map can be screened at all; the sea inside the box is the API's to refuse. */
+export const pickable = inIreland;
+
+/** Where the location is, in words. */
+export function whereLine(screen: Pick<Screen, "county" | "settlement">): string {
+  const county = `County ${titleCase(screen.county)}`;
+  const town = screen.settlement;
+  if (!town) return `In ${county}, more than 10 km from the nearest town boundary.`;
+  return town.distance_m <= 0
+    ? `In ${town.name}, ${county}.`
+    : `In ${county}, ${distanceLabel(town.distance_m)} from the ${town.name} boundary.`;
+}
+
+/** A layer the screen does not cover yet, in words. */
+const LAYERS: Record<string, string> = {
+  monuments: "Recorded monuments",
+  radon: "Radon",
+  landslide: "Landslide susceptibility",
+  zoning: "Zoning",
+};
+export const layerLabel = (id: string): string => LAYERS[id] ?? id;
+
+/** What each question's link opens. */
+const LINKS: Record<string, string> = {
+  "appropriate-assessment": "The site's page at the National Parks and Wildlife Service",
+  wastewater: "Uisce Éireann's capacity register",
+};
+export const questionLink = (topic: string): string => LINKS[topic] ?? "The source";
+
+/** A ring of points ``metres`` around the pin, to draw the area screened. */
+export function ringAround(pin: Pin, metres: number): [number, number][] {
+  const dLat = metres / 111_320;
+  const dLng = dLat / Math.cos((pin.lat * Math.PI) / 180);
+  return Array.from({ length: 65 }, (_, i) => {
+    const a = (i % 64) * (Math.PI / 32);
+    return [pin.lng + dLng * Math.cos(a), pin.lat + dLat * Math.sin(a)];
+  });
+}
+
+/** West, south, east and north of that ring. */
+export function ringBounds(pin: Pin, metres: number): [number, number, number, number] {
+  const ring = ringAround(pin, metres);
+  const lngs = ring.map((p) => p[0]);
+  const lats = ring.map((p) => p[1]);
+  return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)];
+}

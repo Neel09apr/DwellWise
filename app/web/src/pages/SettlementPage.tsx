@@ -116,7 +116,8 @@ export function SettlementPage() {
         <Link to={`/costs?${new URLSearchParams({ settlement: s.code, county: s.county ?? "" })}`}>
           Estimate what a scheme might cost
         </Link>{" "}
-        with your own figures, beside what homes sold for here.
+        with your own figures, beside what homes sold for here. Have land in mind?{" "}
+        <Link to={`/sites?${new URLSearchParams({ settlement: s.code })}`}>Screen a location in or near {s.name}</Link>.
       </p>
 
       <div className="with-rail">

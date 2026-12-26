@@ -110,6 +110,11 @@ def rounded(geometry: dict) -> str:
     return json.dumps({"type": geometry["type"], "coordinates": coordinates})
 
 
+def named(site: ProtectedSite) -> str:
+    """The site with its designation, once: most published names already end with it."""
+    return site.name if site.name.endswith(site.designation) else f"{site.name} ({site.designation})"
+
+
 def where(distance_m: int) -> str:
     return "on the location" if distance_m <= 0 else f"{distance_m} m away"
 
@@ -124,7 +129,7 @@ def questions(sites: list[ProtectedSite], size: Size | None) -> list[MeetingQues
             MeetingQuestion(
                 topic="appropriate-assessment",
                 question="Is screening for appropriate assessment needed for this proposal?",
-                because=f"{nearest.name} ({nearest.designation}) is {where(nearest.distance_m)}.",
+                because=f"{named(nearest)} is {where(nearest.distance_m)}.",
                 link=nearest.url,
             )
         )

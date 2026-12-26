@@ -16,6 +16,7 @@ export function Layout() {
           <NavLink to="/" end>
             Towns
           </NavLink>
+          <NavLink to="/sites">Screen a location</NavLink>
           <NavLink to="/costs">Cost estimate</NavLink>
         </nav>
       </header>
@@ -24,7 +25,10 @@ export function Layout() {
       </main>
       <footer className="footer">
         <p>Boundaries © Tailte Éireann, CC BY 4.0.</p>
-        <p>A non-statutory tool. Evidence describes towns, never a particular site. Not planning advice.</p>
+        <p>
+          A non-statutory tool. Evidence describes towns, and the record around a location you mark. Never a verdict, a
+          value or planning advice.
+        </p>
       </footer>
     </div>
   );

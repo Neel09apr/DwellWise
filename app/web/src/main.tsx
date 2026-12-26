@@ -8,6 +8,7 @@ import { CountyPage } from "./pages/CountyPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { SettlementPage } from "./pages/SettlementPage";
+import { SitesPage } from "./pages/SitesPage";
 import "@fontsource-variable/archivo/wdth.css";
 import "./styles.css";
 
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       { path: "/counties/:slug", element: <CountyPage /> },
       { path: "/settlements/:code", element: <SettlementPage /> },
+      { path: "/sites", element: <SitesPage /> },
       { path: "/costs", element: <CostsPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
