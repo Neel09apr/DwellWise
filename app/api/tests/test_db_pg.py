@@ -54,6 +54,11 @@ PROTECTED = [  # designation, code, box
     ("SAC", "000002", (-6.86, 53.0, -6.85, 53.01)),  # about 8 km east: outside 5 km
 ]
 
+RADON = [  # one in N homes, box: Athy lies in the first, the second starts about 340 m east of the pin
+    (10, (-7.05, 52.95, -6.98, 53.05)),
+    (5, (-6.98, 52.95, -6.9, 53.05)),
+    (20, (-6.9, 52.95, -6.8, 53.05)),  # beyond 1 km
+]
 MONUMENTS = [  # record, county, where (None: the record gives no location)
     ("KD035-001----", "KILDARE", (-6.986, 53.005)),  # about 70 m from the pin the screen tests use
     ("KD035-002----", "KILDARE", (-6.995, 53.005)),  # about 670 m
@@ -105,6 +110,7 @@ def client():
         seed(conn, "planning", [application(*a) for a in APPLICATIONS])
         for name in ("sac", "spa", "nha"):  # one designation per run, as the pipeline loads them
             seed(conn, name, [site(*p) for p in PROTECTED if p[0] == name.upper()])
+        seed(conn, "radon", [{"one_in": n, "geometry": box(*b)} for n, b in RADON])
         seed(conn, "monuments", [monument(*m) for m in MONUMENTS])
     with TestClient(create_app(Settings(database_url=URL))) as c:
         yield c
@@ -462,6 +468,9 @@ def test_screening_a_point_in_athy_finds_the_town_sites_and_applications_within_
     assert [q["topic"] for q in s["questions"]] == [
         "appropriate-assessment", "archaeology", "part-v", "wastewater",
     ]  # fmt: skip
+    assert s["radon"]["one_in"] == 10
+    (near,) = s["radon"]["higher"]
+    assert near["one_in"] == 5 and 300 <= near["distance_m"] <= 370
     found = s["monuments"]
     assert (found["total"], found["unplaced"]) == (2, 2)  # Mayo's record without a location is not counted
     assert [m["smr_number"] for m in found["nearest"]] == ["KD035-001----", "KD035-002----"]
@@ -475,6 +484,7 @@ def test_screening_open_country_names_the_county_and_no_town_beyond_10_km(client
     s = client.post("/v1/sites/screen", json={"location": {"type": "Point", "coordinates": list(OPEN_MAYO)}})
     assert s.status_code == 200, s.text
     assert (s.json()["county"], s.json()["settlement"]) == ("MAYO", None)
+    assert (s.json()["radon"]["one_in"], s.json()["radon"]["higher"]) == (None, [])  # no area there
     near = client.post(
         "/v1/sites/screen", json={"location": {"type": "Point", "coordinates": [-9.25, 53.86]}}
     ).json()["settlement"]

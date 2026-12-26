@@ -870,6 +870,27 @@ export interface components {
             /** History */
             history?: components["schemas"]["Turn"][];
         };
+        /**
+         * Radon
+         * @description The EPA's prediction for the area the location is in. Never a reading for the location.
+         */
+        Radon: {
+            /** Radius M */
+            radius_m: number;
+            /** One In */
+            one_in: number | null;
+            /** Higher */
+            higher: components["schemas"]["RadonArea"][];
+            /** Attribution */
+            attribution: string;
+        };
+        /** RadonArea */
+        RadonArea: {
+            /** One In */
+            one_in: number;
+            /** Distance M */
+            distance_m: number;
+        };
         /** Ready */
         Ready: {
             /** Status */
@@ -917,6 +938,7 @@ export interface components {
             area_m2: number;
             protected: components["schemas"]["ProtectedSites"];
             monuments: components["schemas"]["Monuments"];
+            radon: components["schemas"]["Radon"];
             applications: components["schemas"]["NearbyApplications"];
             /** Questions */
             questions: components["schemas"]["MeetingQuestion"][];

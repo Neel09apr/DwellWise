@@ -323,6 +323,12 @@ def site_screen(
                                  where location is null and county = (select name from here)),
                     'captured_at', (select max(fetched_at) from dw.snapshot
                                     where source = 'monuments' and status = 'loaded')) as monuments,
+                -- each radon statement within reach once, at its nearest; on a tie the higher risk first
+                (select coalesce(json_agg(json_build_object('one_in', one_in,
+                        'distance_m', (round(d / 10) * 10)::int) order by d, one_in), '[]') from (
+                    select ra.one_in, min(ST_Distance(ra.boundary, loc.g)) as d
+                    from dw.radon_area ra, loc
+                    where ST_DWithin(ra.boundary, loc.g, %(near)s) group by ra.one_in) r) as radon,
                 (select json_build_object('code', s.code, 'name', s.name,
                         'distance_m', (round(ST_Distance(s.boundary, loc.g) / 10) * 10)::int)
                  from dw.settlement s, loc

@@ -356,10 +356,22 @@ class Monuments(BaseModel):
     radius_m: int
     total: int
     nearest: list[Monument]  # nearest first, limited
-    unplaced: (
-        int  # records in the location's county published without a location: they could be anywhere in it
-    )
+    unplaced: int  # the county's records published without a location: they could be anywhere in it
     captured_at: datetime | None
+    attribution: str
+
+
+class RadonArea(BaseModel):
+    one_in: int  # 5 | 10 | 20: about 1 in N homes in the area is likely to have high radon levels
+    distance_m: int  # from the location, rounded to 10 m
+
+
+class Radon(BaseModel):
+    """The EPA's prediction for the area the location is in. Never a reading for the location."""
+
+    radius_m: int
+    one_in: int | None  # the location's own area; None where the map makes no statement
+    higher: list[RadonArea]  # areas of higher risk within radius_m, nearest first, one per statement
     attribution: str
 
 
@@ -380,6 +392,7 @@ class Screen(BaseModel):
     area_m2: int  # 0 for a point
     protected: ProtectedSites
     monuments: Monuments
+    radon: Radon
     applications: NearbyApplications
     questions: list[MeetingQuestion]
     pending: list[str]  # layers not screened yet

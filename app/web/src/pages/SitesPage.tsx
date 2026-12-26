@@ -11,7 +11,7 @@ import { SitesTable } from "../components/ProtectedSites";
 import { distanceLabel } from "../components/protectedText";
 import { SizePicker, useSize } from "../components/SizePicker";
 import { Failure, Loading } from "../components/Status";
-import { layerLabel, parsePin, pickable, type Pin, pinLabel, questionLink, unplacedLine, whereLine } from "../siteText";
+import { layerLabel, parsePin, pickable, type Pin, pinLabel, questionLink, radonLine, unplacedLine, whereLine } from "../siteText";
 import { dayLabel } from "../text";
 import { useResource } from "../useResource";
 
@@ -23,6 +23,7 @@ const FOUND = [
   { id: "questions", label: "Questions for the council" },
   { id: "protected", label: "Protected sites" },
   { id: "monuments", label: "Recorded monuments" },
+  { id: "radon", label: "Radon" },
   { id: "missing", label: "Not screened" },
   { id: "applications", label: "Planning applications" },
 ];
@@ -201,7 +202,9 @@ function Found({ screen, size }: { screen: Screen; size: Size | null }) {
 
       <MonumentsNotice screen={screen} />
 
-      <section id="missing" className="notice" aria-labelledby="missing-title">
+      <RadonNotice radon={screen.radon} />
+
+      <section id="missing" className="notice notice-half" aria-labelledby="missing-title">
         <h2 id="missing-title">Not screened</h2>
         <p className="notice-about">
           What this page cannot tell you about the location. Silence here is not a clear result.
@@ -312,6 +315,28 @@ function MonumentsNotice({ screen: { monuments, county } }: { screen: Screen }) 
         Each record is a point, not the monument's extent, so a monument can reach closer than its distance. Not every
         monument is recorded. {monuments.captured_at && `Captured ${dayLabel(monuments.captured_at)}. `}
         {monuments.attribution}
+      </p>
+    </section>
+  );
+}
+
+function RadonNotice({ radon }: { radon: Screen["radon"] }) {
+  return (
+    <section id="radon" className="notice notice-half" aria-labelledby="radon-title">
+      <h2 id="radon-title">Radon</h2>
+      <p className="notice-about">What the EPA's map predicts for homes in the area around the location.</p>
+      <p>
+        {radon.one_in ? <strong>{radonLine(radon.one_in)}</strong> : "The map makes no statement for this location."}
+      </p>
+      {radon.higher.map((a) => (
+        <p key={a.one_in}>
+          {distanceLabel(a.distance_m)} away, the map says about 1 in {a.one_in}.
+        </p>
+      ))}
+      <p className="note">
+        A prediction for an area, never a reading for a site or a home: only a test shows a home's radon level. Area
+        edges are simplified to about 20 m. The EPA publishes a separate radon map for use with the building
+        regulations. {radon.attribution}
       </p>
     </section>
   );

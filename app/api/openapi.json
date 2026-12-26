@@ -2707,6 +2707,63 @@
         ],
         "title": "Question"
       },
+      "Radon": {
+        "properties": {
+          "radius_m": {
+            "type": "integer",
+            "title": "Radius M"
+          },
+          "one_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "One In"
+          },
+          "higher": {
+            "items": {
+              "$ref": "#/components/schemas/RadonArea"
+            },
+            "type": "array",
+            "title": "Higher"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "radius_m",
+          "one_in",
+          "higher",
+          "attribution"
+        ],
+        "title": "Radon",
+        "description": "The EPA's prediction for the area the location is in. Never a reading for the location."
+      },
+      "RadonArea": {
+        "properties": {
+          "one_in": {
+            "type": "integer",
+            "title": "One In"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "one_in",
+          "distance_m"
+        ],
+        "title": "RadonArea"
+      },
       "Ready": {
         "properties": {
           "status": {
@@ -2857,6 +2914,9 @@
           "monuments": {
             "$ref": "#/components/schemas/Monuments"
           },
+          "radon": {
+            "$ref": "#/components/schemas/Radon"
+          },
           "applications": {
             "$ref": "#/components/schemas/NearbyApplications"
           },
@@ -2886,6 +2946,7 @@
           "area_m2",
           "protected",
           "monuments",
+          "radon",
           "applications",
           "questions",
           "pending",
