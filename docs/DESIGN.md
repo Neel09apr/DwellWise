@@ -242,6 +242,7 @@ file, which makes backfills and bug fixes cheap. What to do when it fails:
 | Tailte Éireann settlement boundaries | Settlement polygons | CC BY 4.0, attribution "© Tailte Éireann" |
 | NPWS designated areas (ArcGIS REST, the service named on npws.ie) | SAC, SPA and NHA boundaries, one source each | CC BY 4.0 |
 | Sites and Monuments Record, National Monuments Service (ArcGIS REST) | One point per recorded monument, with its class and county (M18b) | CC BY 4.0 |
+| Radon Risk Map of Ireland, Environmental Protection Agency (one copy downloaded by hand, 26 December 2026) | Areas, each with how many homes are likely to have high radon: about 1 in 5, 10 or 20 (M18b) | CC BY 4.0 |
 | Building Commencement and Completion Data, National Building Control Office (one CSV, refreshed each morning) | Residential commencement notices since 2020, one row per notice (M9) | CC BY 4.0 |
 | CSO PxStat tables HPM04 (by Eircode routing key) and HPM05 (by county and council area) | Monthly sales, median and mean price of homes bought by households, all and new, since 2020 (M10) | CC BY 4.0 (CSO copyright policy) |
 
@@ -264,6 +265,14 @@ location, so a screen can say how many records in the county it could not place:
 service counts requests by the minute, so the reader waits a minute after a 429, and
 it pages by record number: paging by offset took 12 to 39 seconds a page, by number
 the whole layer takes about 35 seconds.
+
+**Radon (M18b).** The EPA's server refuses automated requests, so the map is one copy
+downloaded by hand, published as a release of this repository (`data-radon-2026-12-26`) and
+checked against its SHA-256 before each load. It is not `nightly`: the pipeline loads it only
+when named (`sources=radon`), and it is not in `dw.source`, so `/ready` never calls it
+stale. Its 68,007 areas and 5.4 million points are simplified to about 20 m (the map's own
+points are 30 to 60 m apart) and cut into pieces of at most 128 points: about 50 MB instead of 90.
+Neighbouring areas are simplified separately, so thin gaps can open between them.
 
 ## 7. API
 
@@ -929,8 +938,8 @@ Decided 3 December 2026 (grilled before building; every layer's licence checked 
   2 or more homes (a Confirmation of Feasibility from Uisce Éireann, linked to the
   capacity register, whose ratings are never copied).
 - **Layers and licences** (checked 3 December 2026; all CC BY 4.0 unless said): the EPA Radon Risk
-  Map (its server challenges automated requests and it is never updated, so one dated snapshot in
-  Supabase Storage; worded as the predicted share of homes in the area above 200 Bq/m³, never the
+  Map (its server challenges automated requests and it is never updated, so one dated copy,
+  published as a release of this repository; worded as the predicted share of homes in the area above 200 Bq/m³, never the
   site); GSI landslide susceptibility (queried from GSI's map service, shown with its 1:50,000 scale
   and data age; dropped if the service will not answer queries); the National Monuments Service's
   Sites and Monuments Record (points, each linked to the Historic Environment Viewer; its zone
@@ -953,6 +962,8 @@ Decided 3 December 2026 (grilled before building; every layer's licence checked 
   OpenFreeMap serves the map's tiles, so it can see the area viewed, and the page says so.
 - **M18b, monuments:** the table and its source ship first (`dw.monument`, §6); the screen reads
   them in the next pull request, after a pipeline run, and must name the records it cannot place.
+- **M18b, radon:** the table and its source ship first (`dw.radon_area`, §6); the screen reads them
+  in the next pull request, once the map is loaded.
 - **M18b, monuments, as built:** the screen returns how many records lie within 1 km, the nearest
   ten (central Dublin has 684), each linked to the Historic Environment Viewer, and how many of the
   county's records give no location; the page says that number even when none is nearby. One within

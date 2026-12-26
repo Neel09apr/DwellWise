@@ -79,7 +79,7 @@ def run_source(
     """
     fetched_at = now or datetime.now(UTC)
     run_id = str(uuid.uuid4())
-    if conn is not None:
+    if conn is not None and source.nightly:
         register(conn, source)
     collection = (fetch or source.fetch)()
 

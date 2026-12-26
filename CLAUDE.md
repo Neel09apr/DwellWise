@@ -175,7 +175,8 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | v3 M18a: screening a marked location (`POST /v1/sites/screen`): its town, protected sites and applications within 1 km by size, questions for the section 247 meeting | Merged (PR #111); live 26 Dec, Navan and open Mayo checked, the sea refused |
 | v3 M18c: the `/sites` page: a pin by click, drag, button or typed coordinates, then questions, protected sites, layers not screened and applications by distance; linked from the header and each brief | Merged (PR #135); live 26 Dec, checked in Navan |
 | v3 M18b: recorded monuments (`dw.monument`), table and nightly source; 7% of records have no location and are kept as such | Merged (PR #136); loaded 26 Dec on the second run (151,308 records). The first failed on a short outage at the service: the reader now retries for a minute (PR #137) |
-| v3 M18b: monuments on `/sites`: how many within 1 km, the nearest ten linked to their records, the question they raise, and the county's records with no location | In review |
+| v3 M18b: monuments on `/sites`: how many within 1 km, the nearest ten linked to their records, the question they raise, and the county's records with no location | Merged (PR #138); live 26 Dec, checked in Navan |
+| v3 M18b: the EPA radon map (`dw.radon_area`), one dated copy published as a release and loaded by hand, not nightly. The screen reads it in the next PR | In review |
 
 
 ## Next

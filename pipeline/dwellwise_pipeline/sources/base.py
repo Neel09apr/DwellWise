@@ -16,3 +16,4 @@ class Source:
     check: Callable[[dict], list[str]] | None = None  # extra problems that reject a run
     geometry: bool = True  # statistics tables (prices) have none
     after: tuple[str, ...] = ()  # sources whose rows this source's loader needs; SOURCES lists them earlier
+    nightly: bool = True  # False: one dated copy, loaded only when named, and never reported stale

@@ -194,6 +194,22 @@ def load_monuments(cur, rows: list[dict], snapshot_id: str) -> dict:
     return {"without_location": sum(1 for r in rows if r["geometry"] is None)}
 
 
+def load_radon(cur, rows: list[dict], snapshot_id: str) -> dict:
+    """Replace the map, each area simplified and cut into pieces.
+
+    Straight into the table, not staged: the GeoJSON text is several times the size of the result, and
+    the database is small. The transaction keeps the previous map for readers until the commit.
+    """
+    cur.execute("delete from dw.radon_area")
+    cur.executemany(
+        "insert into dw.radon_area (one_in, boundary, snapshot_id) "
+        "select %s, ST_Subdivide(ST_CollectionExtract(ST_MakeValid(ST_Simplify("
+        "ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326), 2157), 20, true)), 3), 128), %s",
+        [(r["one_in"], r["geometry"], snapshot_id) for r in rows],
+    )
+    return {"pieces": cur.rowcount}
+
+
 LOADERS: dict[str, Callable[..., dict]] = {
     "county": load_counties,
     "settlement": load_settlements,
@@ -202,4 +218,5 @@ LOADERS: dict[str, Callable[..., dict]] = {
     "commencement": load_commencements,
     "price": load_prices,
     "monument": load_monuments,
+    "radon_area": load_radon,
 }
