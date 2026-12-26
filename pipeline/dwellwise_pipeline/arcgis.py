@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 USER_AGENT = "dwellwise-pipeline (+https://github.com/Neel09apr/DwellWise)"
 PAGE_SIZE = 1000
-RETRIES = 3
+RETRIES = 7  # waits of 1 s doubling to 32 s: about a minute, to outlast a service's short outages
 TOO_MANY_REQUESTS = 429
 QUOTA_PAUSE = 60  # seconds: the services count requests by the minute and ask for this wait
 

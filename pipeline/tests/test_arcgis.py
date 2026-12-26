@@ -50,9 +50,9 @@ def test_a_pending_or_error_body_is_retried_and_never_returned():
     assert len(service.urls) == 3
 
 
-def test_gives_up_after_three_bad_answers():
-    service = FakeService([{"status": "Pending"}, OSError("reset"), ValueError("bad json")])
-    with pytest.raises(FetchError, match="after 3 attempts"):
+def test_gives_up_after_seven_bad_answers():
+    service = FakeService([*[{"status": "Pending"}] * 5, OSError("reset"), ValueError("bad json")])
+    with pytest.raises(FetchError, match="after 7 attempts"):
         fetch_features("https://example.test/0", ["ID"], "ID", opener=service, sleep=no_sleep)
 
 
@@ -119,3 +119,12 @@ def test_a_spent_quota_is_waited_out_and_other_failures_are_retried_quickly():
             "https://example.test/0", ["ID"], "ID", opener=FakeService(responses), sleep=waits.append
         )
         assert waits == expected
+
+
+def test_an_outage_of_up_to_a_minute_is_waited_out():
+    waits: list[float] = []
+    failing = [{"error": {"code": 400, "message": ""}}] * 6
+    service = FakeService([*failing, {"features": [feature(1)]}])
+    result = fetch_features("https://example.test/0", ["ID"], "ID", opener=service, sleep=waits.append)
+    assert len(result["features"]) == 1
+    assert waits == [1, 2, 4, 8, 16, 32]
