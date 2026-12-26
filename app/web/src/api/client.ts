@@ -15,6 +15,7 @@ export type Answer = Schemas["Answer"];
 export type AssistantStatus = Schemas["AssistantStatus"];
 export type Shortlist = Schemas["Shortlist"];
 export type Turn = Schemas["Turn"];
+export type Screen = Schemas["Screen"];
 
 /** Every API error carries {error: {code, message}}; this keeps the status too. */
 export class ApiError extends Error {
@@ -135,6 +136,19 @@ export const api = {
     get<Answer>("/v1/ask", signal, {
       method: "POST",
       body: JSON.stringify({ question, settlement, history }),
+    }),
+  /** The location goes in the body only, so it stays out of URLs and access logs. */
+  screen: (
+    { lng, lat }: { lng: number; lat: number },
+    size: Schemas["ScreenRequest"]["size"],
+    signal?: AbortSignal,
+  ) =>
+    get<Screen>("/v1/sites/screen", signal, {
+      method: "POST",
+      body: JSON.stringify({
+        location: { type: "Point", coordinates: [lng, lat] },
+        size,
+      }),
     }),
   developments: (county: string | undefined, signal?: AbortSignal) =>
     get<Developments>(

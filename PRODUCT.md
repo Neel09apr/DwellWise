@@ -45,7 +45,9 @@ predicts a planning outcome (no percentages, no "likely") and never values land.
   starts, map of schemes, sale prices, counties); county page (the same plus
   "Towns compared", the A to Z of its towns); the brief (wastewater register
   link, planning precedents, protected sites, sale prices, sources); the cost
-  estimate (`/costs`, from the user's own figures); the assistant (a short
+  estimate (`/costs`, from the user's own figures); screening a location the
+  user marks (`/sites`: the record within 1 km and the questions it raises, never
+  a verdict); the assistant (a short
   conversation that answers only with checked figures and can return a
   code-ranked shortlist of towns).
 - Data lags: the national planning dataset runs about ten days behind;

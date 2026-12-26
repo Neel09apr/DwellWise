@@ -934,6 +934,12 @@ Decided 3 December 2026 (grilled before building; every layer's licence checked 
   `repositories.site_screen`) returns the county, the town, the area of a boundary, protected sites
   and applications within 1 km, the questions, and the layers still pending (monuments, radon,
   landslide, zoning). The request-log line holds the route, never the body.
+- **M18c as built:** `/sites` takes one pin, by a click, a drag, a button that puts it in the middle of
+  the map, or typed coordinates (so no step needs a pointer), with the 1 km ring drawn round it. Below
+  it: the questions, protected sites, the layers not screened, and the applications with their
+  distances. The pin lives in the page's memory only, never in the URL, a link or browser storage, so
+  a screening cannot be shared by its address; the starting town and the scheme size may be in the URL.
+  OpenFreeMap serves the map's tiles, so it can see the area viewed, and the page says so.
 
 **M19. Permit costs.** The cost page fills in two lines the user now types:
 

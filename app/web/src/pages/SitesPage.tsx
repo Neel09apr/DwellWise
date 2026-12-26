@@ -1,0 +1,258 @@
+import { type FormEvent, lazy, Suspense, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+
+import { api, type Screen } from "../api/client";
+import { ApplicationTable, DecisionFacts } from "../components/ApplicationTable";
+import { Board } from "../components/Board";
+import { Breadcrumbs } from "../components/Breadcrumbs";
+import { PageRail } from "../components/PageRail";
+import { type Size, sizePhrase, sparseLine } from "../components/planningText";
+import { SitesTable } from "../components/ProtectedSites";
+import { SizePicker, useSize } from "../components/SizePicker";
+import { Failure, Loading } from "../components/Status";
+import { layerLabel, parsePin, pickable, type Pin, pinLabel, questionLink, whereLine } from "../siteText";
+import { dayLabel } from "../text";
+import { useResource } from "../useResource";
+
+const MapCanvas = lazy(() => import("../components/SiteMapCanvas"));
+const fmt = new Intl.NumberFormat("en-IE");
+const RADIUS_M = 1000; // drawn on the map; the API screens the same distance
+
+const FOUND = [
+  { id: "questions", label: "Questions for the council" },
+  { id: "protected", label: "Protected sites" },
+  { id: "missing", label: "Not screened" },
+  { id: "applications", label: "Planning applications" },
+];
+
+/**
+ * Screening a location the user marks (docs/DESIGN.md §17, M18c). The pin lives only in this component: never in
+ * the URL, in browser storage or in a link. The town it starts from and the scheme size may be in the URL.
+ */
+export function SitesPage() {
+  const [params] = useSearchParams();
+  const code = params.get("settlement");
+  const [size, chooseSize] = useSize();
+  const [pin, setPin] = useState<Pin | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
+  const town = useResource((signal) => (code ? api.settlement(code, signal) : Promise.resolve(null)), code ?? "none");
+  const found = useResource<Screen | null>(
+    (signal) => (pin ? api.screen(pin, size, signal) : Promise.resolve(null)),
+    pin ? `${pinLabel(pin)}/${size ?? "all"}` : "none",
+  );
+  const from = town.kind === "ready" ? town.data : null;
+  const screen = pin && found.kind === "ready" ? found.data : null;
+
+  const place = (next: Pin | string) => {
+    if (typeof next === "string") return setRefused(next);
+    if (!pickable(next)) return setRefused("That is not in Ireland.");
+    setRefused(null);
+    setPin(next);
+  };
+
+  return (
+    <article>
+      <Breadcrumbs
+        trail={[
+          { label: "Ireland", to: "/" },
+          ...(from ? [{ label: from.name, to: `/settlements/${from.code}` }] : []),
+          { label: "Screen a location" },
+        ]}
+      />
+      <Board
+        title="Screen a location"
+        place="What does the public record say around the land you have in mind?"
+        figures={[]}
+        foot="Compiled from public records within 1 km of the location you mark. Never a verdict on it or its value, and not planning advice."
+        disclaimer={false}
+      />
+
+      <div className="with-rail">
+        <PageRail links={[{ id: "location", label: "Mark the location" }, ...(screen ? FOUND : [])]} />
+        <div className="notices">
+          <section id="location" className="notice" aria-labelledby="location-title">
+            <h2 id="location-title">Mark the location</h2>
+            <p className="notice-about">
+              Click the map to place a pin and drag it to adjust, or type its coordinates. The dashed ring is 1 km.
+            </p>
+            {town.kind === "loading" ? (
+              <Loading what="the map" />
+            ) : (
+              <Suspense fallback={<Loading what="the map" />}>
+                <MapCanvas
+                  pin={pin}
+                  start={from ? { lng: from.longitude, lat: from.latitude } : null}
+                  radius={RADIUS_M}
+                  onPick={place}
+                />
+              </Suspense>
+            )}
+            <Coordinates onPlace={(text) => place(parsePin(text))} />
+            {refused && <Failure message={refused} />}
+
+            <p className="site-size">Homes you have in mind</p>
+            <SizePicker size={size} onChoose={chooseSize} />
+
+            {/* Always here, so that a screen reader announces what appears in it. */}
+            <div className="site-where" role="status">
+              {pin && found.kind === "loading" && <span className="muted">Looking up the record around the pin…</span>}
+              {pin && screen && (
+                <>
+                  <strong>{whereLine(screen)}</strong> Pin at {pinLabel(pin)}.{" "}
+                  {screen.settlement && (
+                    <Link to={`/settlements/${screen.settlement.code}`}>
+                      Read the brief for {screen.settlement.name}
+                    </Link>
+                  )}
+                </>
+              )}
+            </div>
+            {pin && found.kind === "error" && <Failure message={found.message} />}
+            <p className="note">
+              DwellWise does not store the location. It is rounded to about 10 m, sent only to look up the records
+              below, and gone when you leave or reload this page. The map is drawn by OpenFreeMap, which can see the
+              area you view. Map: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors.
+            </p>
+          </section>
+
+          {screen && <Found screen={screen} size={size} />}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** The same pin without a pointer: coordinates as map apps copy them. */
+function Coordinates({ onPlace }: { onPlace: (text: string) => void }) {
+  const [text, setText] = useState("");
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    onPlace(text);
+  };
+  return (
+    <form className="site-tools site-form" onSubmit={submit}>
+      <label>
+        Latitude, longitude
+        <input
+          value={text}
+          placeholder="53.6530, -6.6850"
+          autoComplete="off"
+          onChange={(e) => setText(e.target.value)}
+        />
+      </label>
+      <button type="submit" className="cost-submit">
+        Place the pin
+      </button>
+    </form>
+  );
+}
+
+function Found({ screen, size }: { screen: Screen; size: Size | null }) {
+  const { protected: sites, applications: apps, questions } = screen;
+  const since = dayLabel(apps.since);
+  const what = size ? `applications for ${sizePhrase(size)}` : "residential applications";
+  return (
+    <>
+      <section id="questions" className="notice" aria-labelledby="questions-title">
+        <h2 id="questions-title">Questions for the council</h2>
+        <p className="notice-about">
+          Raised by the records below and the number of homes, to take to the pre-planning (section 247) meeting.
+        </p>
+        {questions.length === 0 ? (
+          <p>The layers screened so far raise no question here. Some layers are not screened yet.</p>
+        ) : (
+          <ol className="questions">
+            {questions.map((q) => (
+              <li key={q.topic}>
+                <strong>{q.question}</strong>
+                <span>{q.because}</span>
+                {q.link && (
+                  <a href={q.link} target="_blank" rel="noopener noreferrer">
+                    {questionLink(q.topic)}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className="note">
+          {!size && "Choose a number of homes above to add the questions that depend on it. "}
+          {screen.note}
+        </p>
+      </section>
+
+      <section id="protected" className="notice notice-half" aria-labelledby="protected-title">
+        <h2 id="protected-title">Protected sites</h2>
+        <p className="notice-about">SAC, SPA and NHA sites within 1 km of the location.</p>
+        {sites.sites.length === 0 ? (
+          <p>No SAC, SPA or NHA lies within 1 km of the location.</p>
+        ) : (
+          <SitesTable sites={sites.sites} where="near the location" touching="On the location" />
+        )}
+        <p className="note">
+          Distances run to each site's boundary, simplified to about 10 m. This is not an Appropriate Assessment
+          screening. Proposed NHAs are not included. {sites.captured_at && `Captured ${dayLabel(sites.captured_at)}. `}
+          {sites.attribution}
+        </p>
+      </section>
+
+      <section id="missing" className="notice notice-half" aria-labelledby="missing-title">
+        <h2 id="missing-title">Not screened</h2>
+        <p className="notice-about">
+          What this page cannot tell you about the location. Silence here is not a clear result.
+        </p>
+        <ul className="sources">
+          {screen.pending.map((id) => (
+            <li key={id}>
+              <span>{layerLabel(id)}</span>
+              <span className="row-meta">not added yet</span>
+            </li>
+          ))}
+          <li>
+            <span>
+              Flooding: see{" "}
+              <a href="https://www.floodinfo.ie/" target="_blank" rel="noopener noreferrer">
+                floodinfo.ie<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </span>
+            <span className="row-meta">licence forbids reuse</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="applications" className="notice" aria-labelledby="applications-title">
+        <h2 id="applications-title">Planning applications</h2>
+        <p className="notice-about">
+          Council decisions on {what} within 1 km, received since {since}. They describe the record around the location
+          and do not predict a decision.
+        </p>
+        {apps.sparse_units?.map((u) => (
+          <p key={u.authority} className="size-caveat">
+            {sparseLine(u.authority, u.share)}
+          </p>
+        ))}
+        {apps.residential.total === 0 ? (
+          <p>
+            No {what} were received within 1 km since {since} ({fmt.format(apps.all_applications)} of any kind).
+          </p>
+        ) : (
+          <>
+            <p className="headline">
+              <span className="headline-number">{fmt.format(apps.residential.total)}</span> {what} within 1 km
+            </p>
+            <DecisionFacts counts={apps.residential} />
+            <ApplicationTable rows={apps.recent} where="near the location" distance />
+          </>
+        )}
+        <p className="note">
+          {apps.residential.total > apps.recent.length && `The table lists the newest ${apps.recent.length}. `}
+          Out of {fmt.format(apps.all_applications)} applications of any kind. Counted as applications, not schemes: one
+          scheme can be filed more than once. A residential application that states no number of homes is a one-off
+          house. {apps.captured_at && `Captured ${dayLabel(apps.captured_at)}. `}
+          {apps.attribution}
+        </p>
+      </section>
+    </>
+  );
+}

@@ -125,7 +125,7 @@ ops/           backup uptime probe (stdlib Python, .github/workflows/uptime.yml;
 deploy/        Helm chart for the app, installed on a throwaway kind cluster in CI
 ```
 
-## Status (3 December 2026)
+## Status (26 December 2026)
 
 | Milestone (DESIGN.md §14) | State |
 |---|---|
@@ -172,7 +172,8 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | Code audit: activity modules merged (`activity.py`), size wording into `planningText.ts`, one test pinning the helpers copied across images | Merged (PR #107); live 1 Dec, endpoints checked |
 | 6. Operate: a brief in the synthetic checks (Navan's every 5 minutes from two probes) and the alert "Brief failing" | Merged (PRs #108, #109); applied 1 Dec, first check 200 in 277 ms |
 | Brief board: every planning application, not a false zero, where the town's council rarely states homes (Mallow) | Merged (PR #110); live 3 Dec, Mallow and Navan checked |
-| v3 M18a: screening a marked location (`POST /v1/sites/screen`): its town, protected sites and applications within 1 km by size, questions for the section 247 meeting | In review |
+| v3 M18a: screening a marked location (`POST /v1/sites/screen`): its town, protected sites and applications within 1 km by size, questions for the section 247 meeting | Merged (PR #111); live 26 Dec, Navan and open Mayo checked, the sea refused |
+| v3 M18c: the `/sites` page: a pin by click, drag, button or typed coordinates, then questions, protected sites, layers not screened and applications by distance; linked from the header and each brief | In review |
 
 
 ## Next

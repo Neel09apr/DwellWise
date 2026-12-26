@@ -24,31 +24,7 @@ export function ProtectedSites({ protected: p }: { protected: Brief["protected"]
               · {touching} touching the town · {near} within 1 km
             </span>
           </p>
-          <table className="counts">
-            <caption className="sr-only">Protected sites near the town, nearest first</caption>
-            <thead>
-              <tr>
-                <th scope="col">Distance</th>
-                <th scope="col" className="wording">
-                  Site
-                </th>
-                <th scope="col" className="wording">
-                  Designation
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {p.sites.map((s) => (
-                <tr key={`${s.designation}/${s.site_code}`}>
-                  <th scope="row">{distanceLabel(s.distance_m)}</th>
-                  <td className="wording">{s.url ? <a href={s.url}>{s.name}</a> : s.name}</td>
-                  <td className="wording">
-                    <abbr title={DESIGNATIONS[s.designation]}>{s.designation}</abbr> {s.site_code}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <SitesTable sites={p.sites} where="near the town" />
         </>
       )}
       <p className="note">
@@ -58,5 +34,38 @@ export function ProtectedSites({ protected: p }: { protected: Brief["protected"]
         {p.attribution}
       </p>
     </div>
+  );
+}
+
+type TableProps = { sites: Brief["protected"]["sites"]; where: string; touching?: string };
+
+/** Protected sites, nearest first; ``touching`` says what a distance of zero means. */
+export function SitesTable({ sites, where, touching }: TableProps) {
+  return (
+    <table className="counts">
+      <caption className="sr-only">Protected sites {where}, nearest first</caption>
+      <thead>
+        <tr>
+          <th scope="col">Distance</th>
+          <th scope="col" className="wording">
+            Site
+          </th>
+          <th scope="col" className="wording">
+            Designation
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {sites.map((s) => (
+          <tr key={`${s.designation}/${s.site_code}`}>
+            <th scope="row">{distanceLabel(s.distance_m, touching)}</th>
+            <td className="wording">{s.url ? <a href={s.url}>{s.name}</a> : s.name}</td>
+            <td className="wording">
+              <abbr title={DESIGNATIONS[s.designation]}>{s.designation}</abbr> {s.site_code}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

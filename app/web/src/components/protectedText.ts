@@ -7,8 +7,8 @@ export const DESIGNATIONS: Record<string, string> = {
 };
 
 /** "Touches the town", "650 m", "2.4 km". */
-export function distanceLabel(metres: number): string {
-  if (metres <= 0) return "Touches the town";
+export function distanceLabel(metres: number, touching = "Touches the town"): string {
+  if (metres <= 0) return touching;
   if (metres < 1000) return `${Math.round(metres / 10) * 10} m`;
   return `${(metres / 1000).toFixed(1)} km`;
 }
