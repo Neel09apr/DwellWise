@@ -41,7 +41,6 @@ export function whereLine(screen: Pick<Screen, "county" | "settlement">): string
 
 /** A layer the screen does not cover yet, in words. */
 const LAYERS: Record<string, string> = {
-  monuments: "Recorded monuments",
   radon: "Radon",
   landslide: "Landslide susceptibility",
   zoning: "Zoning",
@@ -51,9 +50,20 @@ export const layerLabel = (id: string): string => LAYERS[id] ?? id;
 /** What each question's link opens. */
 const LINKS: Record<string, string> = {
   "appropriate-assessment": "The site's page at the National Parks and Wildlife Service",
+  archaeology: "The monument's record in the Historic Environment Viewer",
   wastewater: "Uisce Éireann's capacity register",
 };
 export const questionLink = (topic: string): string => LINKS[topic] ?? "The source";
+
+/** What the county's records without a location mean for a location in it; nothing when there are none. */
+export function unplacedLine(unplaced: number, county: string): string | null {
+  if (unplaced === 0) return null;
+  const one = unplaced === 1;
+  return (
+    `${unplaced.toLocaleString("en-IE")} ${one ? "record" : "records"} in County ${titleCase(county)} ` +
+    `${one ? "gives" : "give"} no location, so ${one ? "it is" : "they are"} not counted here and could be nearby.`
+  );
+}
 
 /** A ring of points ``metres`` around the pin, to draw the area screened. */
 export function ringAround(pin: Pin, metres: number): [number, number][] {

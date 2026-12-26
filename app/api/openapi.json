@@ -1924,6 +1924,85 @@
         ],
         "title": "MonthCounts"
       },
+      "Monument": {
+        "properties": {
+          "smr_number": {
+            "type": "string",
+            "title": "Smr Number"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "smr_number",
+          "kind",
+          "url",
+          "distance_m"
+        ],
+        "title": "Monument",
+        "description": "One recorded monument. The record gives a point, not the monument's extent."
+      },
+      "Monuments": {
+        "properties": {
+          "radius_m": {
+            "type": "integer",
+            "title": "Radius M"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "nearest": {
+            "items": {
+              "$ref": "#/components/schemas/Monument"
+            },
+            "type": "array",
+            "title": "Nearest"
+          },
+          "unplaced": {
+            "type": "integer",
+            "title": "Unplaced"
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "radius_m",
+          "total",
+          "nearest",
+          "unplaced",
+          "captured_at",
+          "attribution"
+        ],
+        "title": "Monuments",
+        "description": "Recorded monuments within radius_m of the location."
+      },
       "NearbyApplication": {
         "properties": {
           "authority": {
@@ -2775,6 +2854,9 @@
           "protected": {
             "$ref": "#/components/schemas/ProtectedSites"
           },
+          "monuments": {
+            "$ref": "#/components/schemas/Monuments"
+          },
           "applications": {
             "$ref": "#/components/schemas/NearbyApplications"
           },
@@ -2803,6 +2885,7 @@
           "settlement",
           "area_m2",
           "protected",
+          "monuments",
           "applications",
           "questions",
           "pending",

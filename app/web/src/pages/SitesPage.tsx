@@ -8,9 +8,10 @@ import { Breadcrumbs } from "../components/Breadcrumbs";
 import { PageRail } from "../components/PageRail";
 import { type Size, sizePhrase, sparseLine } from "../components/planningText";
 import { SitesTable } from "../components/ProtectedSites";
+import { distanceLabel } from "../components/protectedText";
 import { SizePicker, useSize } from "../components/SizePicker";
 import { Failure, Loading } from "../components/Status";
-import { layerLabel, parsePin, pickable, type Pin, pinLabel, questionLink, whereLine } from "../siteText";
+import { layerLabel, parsePin, pickable, type Pin, pinLabel, questionLink, unplacedLine, whereLine } from "../siteText";
 import { dayLabel } from "../text";
 import { useResource } from "../useResource";
 
@@ -21,6 +22,7 @@ const RADIUS_M = 1000; // drawn on the map; the API screens the same distance
 const FOUND = [
   { id: "questions", label: "Questions for the council" },
   { id: "protected", label: "Protected sites" },
+  { id: "monuments", label: "Recorded monuments" },
   { id: "missing", label: "Not screened" },
   { id: "applications", label: "Planning applications" },
 ];
@@ -197,7 +199,9 @@ function Found({ screen, size }: { screen: Screen; size: Size | null }) {
         </p>
       </section>
 
-      <section id="missing" className="notice notice-half" aria-labelledby="missing-title">
+      <MonumentsNotice screen={screen} />
+
+      <section id="missing" className="notice" aria-labelledby="missing-title">
         <h2 id="missing-title">Not screened</h2>
         <p className="notice-about">
           What this page cannot tell you about the location. Silence here is not a clear result.
@@ -254,5 +258,61 @@ function Found({ screen, size }: { screen: Screen; size: Size | null }) {
         </p>
       </section>
     </>
+  );
+}
+
+function MonumentsNotice({ screen: { monuments, county } }: { screen: Screen }) {
+  const unplaced = unplacedLine(monuments.unplaced, county);
+  return (
+    <section id="monuments" className="notice notice-half" aria-labelledby="monuments-title">
+      <h2 id="monuments-title">Recorded monuments</h2>
+      <p className="notice-about">Entries in the Sites and Monuments Record within 1 km of the location.</p>
+      {unplaced && <p className="size-caveat">{unplaced}</p>}
+      {monuments.total === 0 ? (
+        <p>No recorded monument with a published location lies within 1 km.</p>
+      ) : (
+        <>
+          <p className="headline">
+            <span className="headline-number">{fmt.format(monuments.total)}</span>{" "}
+            {monuments.total === 1 ? "record" : "records"} within 1 km
+          </p>
+          <table className="counts">
+            <caption className="sr-only">Recorded monuments near the location, nearest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Distance</th>
+                <th scope="col" className="wording">
+                  Monument
+                </th>
+                <th scope="col" className="wording">
+                  Record
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {monuments.nearest.map((m, i) => (
+                // The Service uses one record number twice, so the number alone is not a key.
+                <tr key={`${m.smr_number}/${i}`}>
+                  <th scope="row">{distanceLabel(m.distance_m, "On the location")}</th>
+                  <td className="wording">{m.kind}</td>
+                  <td className="wording">
+                    <a className="nowrap" href={m.url} target="_blank" rel="noopener noreferrer">
+                      {m.smr_number}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      <p className="note">
+        {monuments.total > monuments.nearest.length && `The table lists the nearest ${monuments.nearest.length}. `}
+        Each record is a point, not the monument's extent, so a monument can reach closer than its distance. Not every
+        monument is recorded. {monuments.captured_at && `Captured ${dayLabel(monuments.captured_at)}. `}
+        {monuments.attribution}
+      </p>
+    </section>
   );
 }

@@ -341,10 +341,32 @@ class NearbyApplications(BaseModel):
     attribution: str
 
 
+class Monument(BaseModel):
+    """One recorded monument. The record gives a point, not the monument's extent."""
+
+    smr_number: str
+    kind: str  # the Service's own class, e.g. "Ringfort - rath"
+    url: str  # its record in the Historic Environment Viewer
+    distance_m: int  # from the location to the point, rounded to 10 m
+
+
+class Monuments(BaseModel):
+    """Recorded monuments within radius_m of the location."""
+
+    radius_m: int
+    total: int
+    nearest: list[Monument]  # nearest first, limited
+    unplaced: (
+        int  # records in the location's county published without a location: they could be anywhere in it
+    )
+    captured_at: datetime | None
+    attribution: str
+
+
 class MeetingQuestion(BaseModel):
     """A question for the section 247 meeting, written by code from one finding. Never advice."""
 
-    topic: str  # appropriate-assessment | part-v | wastewater
+    topic: str  # appropriate-assessment | archaeology | part-v | wastewater
     question: str
     because: str  # the finding that raised it
     link: str | None = None
@@ -357,6 +379,7 @@ class Screen(BaseModel):
     settlement: ScreenSettlement | None  # the town it is in, else the nearest within 10 km
     area_m2: int  # 0 for a point
     protected: ProtectedSites
+    monuments: Monuments
     applications: NearbyApplications
     questions: list[MeetingQuestion]
     pending: list[str]  # layers not screened yet

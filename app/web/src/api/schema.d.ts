@@ -601,6 +601,38 @@ export interface components {
             /** Month */
             month: string;
         };
+        /**
+         * Monument
+         * @description One recorded monument. The record gives a point, not the monument's extent.
+         */
+        Monument: {
+            /** Smr Number */
+            smr_number: string;
+            /** Kind */
+            kind: string;
+            /** Url */
+            url: string;
+            /** Distance M */
+            distance_m: number;
+        };
+        /**
+         * Monuments
+         * @description Recorded monuments within radius_m of the location.
+         */
+        Monuments: {
+            /** Radius M */
+            radius_m: number;
+            /** Total */
+            total: number;
+            /** Nearest */
+            nearest: components["schemas"]["Monument"][];
+            /** Unplaced */
+            unplaced: number;
+            /** Captured At */
+            captured_at: string | null;
+            /** Attribution */
+            attribution: string;
+        };
         /** NearbyApplication */
         NearbyApplication: {
             /** Authority */
@@ -884,6 +916,7 @@ export interface components {
             /** Area M2 */
             area_m2: number;
             protected: components["schemas"]["ProtectedSites"];
+            monuments: components["schemas"]["Monuments"];
             applications: components["schemas"]["NearbyApplications"];
             /** Questions */
             questions: components["schemas"]["MeetingQuestion"][];

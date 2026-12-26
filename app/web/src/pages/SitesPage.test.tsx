@@ -27,6 +27,14 @@ const SCREEN = {
     captured_at: "2026-12-20T03:00:00Z",
     attribution: "NPWS.",
   },
+  monuments: {
+    radius_m: 1000,
+    total: 36,
+    nearest: [{ smr_number: "ME025-044----", kind: "Font", url: "https://hev/ME025-044----", distance_m: 20 }],
+    unplaced: 1204,
+    captured_at: "2026-12-26T19:51:00Z",
+    attribution: "Sites and Monuments Record.",
+  },
   applications: {
     since: "2021-12-26",
     years: 5,
@@ -52,7 +60,7 @@ const SCREEN = {
     attribution: "National Planning Applications.",
   },
   questions: [{ topic: "wastewater", question: "Is there capacity?", because: "The register.", link: "https://x.ie/" }],
-  pending: ["monuments", "radon"],
+  pending: ["radon"],
   note: "Not planning advice.",
 };
 
@@ -131,8 +139,27 @@ describe("SitesPage", () => {
     expect(apps.getByText("240 m")).toBeTruthy();
     expect(screen.getByText("Is there capacity?")).toBeTruthy();
     const missing = within(screen.getByRole("heading", { name: "Not screened" }).closest("section")!);
-    for (const layer of ["Recorded monuments", "Radon", /Flooding/]) expect(missing.getByText(layer)).toBeTruthy();
+    for (const layer of ["Radon", /Flooding/]) expect(missing.getByText(layer)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/\d%|likely|chance/i);
+  });
+
+  it("lists the nearest monuments, and says how many records it cannot place even when none is near", async () => {
+    show();
+    fireEvent.click(await screen.findByText("click the map"));
+    const notice = async () =>
+      within((await screen.findByRole("heading", { name: "Recorded monuments" })).closest("section")!);
+    const found = await notice();
+    expect(found.getByText("36")).toBeTruthy();
+    expect(found.getByRole("row", { name: /20 m Font ME025-044/ })).toBeTruthy();
+    expect(found.getByRole("link").getAttribute("href")).toBe("https://hev/ME025-044----");
+    expect(found.getByText(/The table lists the nearest 1\./)).toBeTruthy();
+    expect(found.getByText(/^1,204 records in County Meath give no location/)).toBeTruthy();
+
+    answer = () => Response.json({ ...SCREEN, monuments: { ...SCREEN.monuments, total: 0, nearest: [], unplaced: 1 } });
+    type("53.7, -6.7");
+    await screen.findByText("No recorded monument with a published location lies within 1 km.");
+    expect((await notice()).getByText(/^1 record in County Meath gives no location, so it is not/)).toBeTruthy();
+    expect(screen.queryByRole("table", { name: /Recorded monuments/ })).toBeNull();
   });
 
   it("asks again with the chosen size, which may be in the URL", async () => {
