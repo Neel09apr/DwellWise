@@ -27,7 +27,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     sub.add_parser("migrate", help="apply the SQL schema to DATABASE_URL")
     run = sub.add_parser("run", help="run sources in order")
     # No default here: argparse would check a list default against choices as one value.
-    run.add_argument("sources", nargs="*", choices=list(SOURCES), help="default: all, in order")
+    run.add_argument(
+        "sources", nargs="*", choices=list(SOURCES), help="default: every nightly source, in order"
+    )
     run.add_argument(
         "--dry-run", action="store_true", help="fetch, store raw and validate; skip the database"
     )
@@ -39,7 +41,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     clean.add_argument("--raw-dir", type=Path, default=Path("raw"), help="where raw files are without S3")
     args = parser.parse_args(argv)
     if args.command == "run" and not args.sources:
-        args.sources = list(SOURCES)
+        args.sources = [name for name, source in SOURCES.items() if source.nightly]
     return args
 
 

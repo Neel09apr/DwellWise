@@ -1,5 +1,6 @@
 """Runs against a real PostGIS in CI (DATABASE_URL); skipped where none is available."""
 
+import math
 import os
 from dataclasses import replace
 
@@ -240,3 +241,25 @@ def test_monuments_replace_the_table_and_keep_records_without_a_location(conn, t
         ("CL00003", "CL001-003----", "Ringfort - rath", "CLARE", None, None, result.run_id),
     ]
     assert result.detail == {"without_location": 1}
+
+
+def test_the_radon_map_is_replaced_cut_into_pieces_and_kept_out_of_the_registry(conn, tmp_path):
+    from .test_radon import area
+
+    source = replace(SOURCES["radon"], min_rows=1)
+    store = LocalStore(tmp_path)
+    many = area(10, west=-8.0)
+    ring = [[-8 + 0.1 * math.cos(a / 100), 53 + 0.1 * math.sin(a / 100)] for a in range(628)]
+    many["geometry"]["coordinates"] = [[[*ring, ring[0]]]]
+    run_source(source, store, conn, fetch=lambda: {"features": [area(5), area(20)]})
+    result = run_source(source, store, conn, fetch=lambda: {"features": [area(5), many]})
+    rows = conn.execute(
+        "select one_in, count(*), max(ST_NPoints(boundary)) <= 129, bool_and(ST_IsValid(boundary)), "
+        "sum(ST_Area(boundary)) / 1e6 from dw.radon_area group by one_in order by one_in"
+    ).fetchall()
+    assert [r[0] for r in rows] == [5, 10]  # the first load's 1 in 20 is gone
+    assert rows[0][1] == 1 and all(r[2] and r[3] for r in rows)
+    assert rows[0][4] == pytest.approx(0.747, rel=0.02)  # 0.01 by 0.01 degrees at 53 north, in km2
+    assert rows[1][4] == pytest.approx(234.5, rel=0.02)  # the ellipse, whole after the cut
+    assert result.detail == {"pieces": sum(r[1] for r in rows)}
+    assert conn.execute("select count(*) from dw.source where name = 'radon'").fetchone() == (0,)

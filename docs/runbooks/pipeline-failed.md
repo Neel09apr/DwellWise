@@ -28,6 +28,7 @@ change, wait for the `images` workflow to finish before running it by hand.
 Actions → nightly pipeline → Run workflow, with `sources` set to, for example,
 `planning`. Counties load before settlements, and settlements before planning.
 The protected sites (`sac`, `spa`, `nha`) and `monuments` depend on nothing and can run alone.
+`radon` is one dated copy: it runs only when named, never nightly.
 
 ## Replay a raw copy locally
 
