@@ -263,3 +263,50 @@ def test_the_radon_map_is_replaced_cut_into_pieces_and_kept_out_of_the_registry(
     assert rows[1][4] == pytest.approx(234.5, rel=0.02)  # the ellipse, whole after the cut
     assert result.detail == {"pieces": sum(r[1] for r in rows)}
     assert conn.execute("select count(*) from dw.source where name = 'radon'").fetchone() == (0,)
+
+
+def test_an_unchanged_source_keeps_its_rows_until_something_that_shaped_them_changes(
+    conn, tmp_path, counties, settlements, monkeypatch
+):
+    store = LocalStore(tmp_path)
+
+    def towns():
+        return run_source(SETTLEMENTS, store, conn, fetch=lambda: settlements)
+
+    def snapshot():
+        return str(conn.execute("select distinct snapshot_id from dw.settlement").fetchone()[0])
+
+    run_source(COUNTIES, store, conn, fetch=lambda: counties)
+    first = towns()
+    again, third = towns(), towns()
+    assert (again.status, again.rows, again.detail) == ("loaded", first.rows, {"unchanged": True})
+    assert third.detail == {"unchanged": True}  # compared with the load, not with the skipped run
+    assert snapshot() == first.run_id
+    newest = conn.execute("select id, status from dw.snapshot order by fetched_at desc limit 1").fetchone()
+    assert (str(newest[0]), newest[1]) == (third.run_id, "loaded")  # the log says it is fresh
+
+    # Unchanged counties reload nothing; a new edition does, as towns take their county from it.
+    run_source(COUNTIES, store, conn, fetch=lambda: counties)
+    assert towns().detail == {"unchanged": True}
+    run_source(COUNTIES, store, conn, fetch=lambda: {**counties, "edition": 2})
+    after_counties = towns()
+    assert snapshot() == after_counties.run_id
+
+    monkeypatch.setattr("dwellwise_pipeline.run.CODE_SHA256", "new code")
+    after_code = towns()
+    assert snapshot() == after_code.run_id
+
+    conn.execute("delete from dw.settlement")
+    after_loss = towns()
+    assert snapshot() == after_loss.run_id
+
+
+def test_an_unchanged_source_that_shares_a_table_is_judged_by_its_own_rows(conn, tmp_path):
+    store = LocalStore(tmp_path)
+    sac, nha = (replace(SOURCES[n], min_rows=1) for n in ("sac", "nha"))
+    sites = {"features": [site("000001", "Bog", -8.5)]}
+    run_source(sac, store, conn, fetch=lambda: sites)
+    run_source(nha, store, conn, fetch=lambda: sites)
+    conn.execute("delete from dw.protected_site where designation = 'SAC'")
+    assert run_source(sac, store, conn, fetch=lambda: sites).detail == {"features_merged": 0}
+    assert run_source(nha, store, conn, fetch=lambda: sites).detail == {"unchanged": True}

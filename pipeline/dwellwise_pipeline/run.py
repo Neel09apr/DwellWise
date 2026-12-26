@@ -9,13 +9,23 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from pathlib import Path
 
 from . import metrics
-from .load import LOADERS, LoadError
+from .load import LOADERS, SQL_DIR, LoadError
 from .raw_store import raw_key
 from .sources import SOURCES
 from .sources.base import Source
 from .validate import ValidationError, validate
+
+# Every line that shapes the rows. A change to any of it loads every source again, so a new column is
+# filled even on a night when its data did not change.
+CODE_SHA256 = hashlib.sha256(
+    b"".join(
+        path.read_bytes()
+        for path in [*sorted(Path(__file__).parent.rglob("*.py")), *sorted(SQL_DIR.glob("*.sql"))]
+    )
+).hexdigest()
 
 
 @dataclass
@@ -38,6 +48,23 @@ def _last_loaded_rows(conn, source: str) -> int | None:
     return row[0] if row else None
 
 
+def _is_unchanged(conn, source: Source, sha256: str) -> bool:
+    """Whether the table already holds these rows: same data, same code, same sources read by the loader."""
+    last = conn.execute(
+        "select id, sha256, code_sha256, fetched_at from dw.snapshot "
+        "where source = %s and status = 'loaded' and not unchanged order by fetched_at desc limit 1",
+        (source.name,),
+    ).fetchone()
+    if last is None or last[1:3] != (sha256, CODE_SHA256):
+        return False
+    return conn.execute(
+        f"select exists (select from dw.{source.table} where snapshot_id = %s) "  # noqa: S608 - table names are constants
+        "and not exists (select from dw.snapshot where source = any(%s) and status = 'loaded' "
+        "and not unchanged and fetched_at >= %s)",
+        (last[0], list(source.after), last[3]),
+    ).fetchone()[0]
+
+
 def register(conn, source: Source) -> None:
     """Declare the source in dw.source before it runs, so a failing first run is still known."""
     position = list(SOURCES).index(source.name) if source.name in SOURCES else len(SOURCES)
@@ -57,11 +84,16 @@ def _require_after(cur, source: Source) -> None:
             raise LoadError(f"load {name} before {source.name}: its loader reads their rows")
 
 
-def _record(conn, run: RunResult, fetched_at: datetime, detail: str | None) -> None:
+def _record(
+    conn, run: RunResult, fetched_at: datetime, detail: str | None, *, unchanged: bool = False
+) -> None:
     conn.execute(
-        "insert into dw.snapshot (id, source, fetched_at, raw_uri, sha256, rows_loaded, status, detail) "
-        "values (%s, %s, %s, %s, %s, %s, %s, %s)",
-        (run.run_id, run.source, fetched_at, run.raw_uri, run.sha256, run.rows, run.status, detail),
+        "insert into dw.snapshot (id, source, fetched_at, raw_uri, sha256, rows_loaded, status, detail, "
+        "code_sha256, unchanged) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        (
+            *(run.run_id, run.source, fetched_at, run.raw_uri, run.sha256, run.rows, run.status, detail),
+            *(CODE_SHA256, unchanged),
+        ),
     )
 
 
@@ -98,12 +130,20 @@ def run_source(
         return run
 
     try:
-        validate(source, collection, previous_rows=_last_loaded_rows(conn, source.name))
+        previous_rows = _last_loaded_rows(conn, source.name)
+        validate(source, collection, previous_rows=previous_rows)
     except ValidationError as exc:
         run.status = "rejected"
         _record(conn, run, fetched_at, str(exc))
         metrics.emit(source.name, succeeded=False, rows=0)
         raise
+
+    if _is_unchanged(conn, source, run.sha256):
+        # Still a successful load to everything that reads the log: the data is as fresh as this fetch.
+        run.status, run.rows, run.detail = "loaded", previous_rows, {"unchanged": True}
+        _record(conn, run, fetched_at, None, unchanged=True)
+        metrics.emit(source.name, succeeded=True, rows=run.rows)
+        return run
 
     rows = source.transform(collection)
     run.rows = len(rows)

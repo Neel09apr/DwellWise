@@ -152,6 +152,8 @@ erDiagram
     text sha256
     int rows_loaded
     text status
+    text code_sha256
+    boolean unchanged
   }
 ```
 
@@ -222,6 +224,12 @@ the database did not yet have (`docs/incidents/2026-11-30-brief-read-a-column-be
 2. **Validate** before touching the database: expected columns present, no
    applicant name or address fields, row count within ±20% of the last good
    run (configurable per source), geometries valid.
+   Then **skip** the source if nothing that shapes its rows changed since they were
+   loaded: the same SHA-256, the same pipeline code and SQL (hashed together), no
+   newer load of a source in its `after`, and its rows still in the table. The run
+   is recorded as `loaded` with `unchanged` set, so its data counts as fresh.
+   Replacing a table nightly keeps room for two copies of it, and most sources
+   rarely change (planning was the same on 38 of its first 46 loads).
 3. **Transform** into the table shapes above.
 4. **Load** into staging tables, then swap into the live tables in one
    transaction. A failed run leaves yesterday's data in place.
