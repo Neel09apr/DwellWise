@@ -214,3 +214,29 @@ def test_prices_replace_the_whole_table_on_every_run(conn, tmp_path):
     assert rows == [(f"A4{n}", 310_000, 12, None, result.run_id) for n in range(4)] + [
         ("D01", 450_000, 12, None, result.run_id)
     ]
+
+
+def test_monuments_replace_the_table_and_keep_records_without_a_location(conn, tmp_path):
+    from .test_monuments import NOWHERE, monument
+
+    source = replace(SOURCES["monuments"], min_rows=1, check=None)
+    store = LocalStore(tmp_path)
+    run_source(source, store, conn, fetch=lambda: {"features": [monument(1), monument(2)]})
+    result = run_source(source, store, conn, fetch=lambda: {"features": [monument(2), monument(3, NOWHERE)]})
+    rows = conn.execute(
+        "select entity_id, smr_number, class, county, round(ST_X(location)), ST_SRID(location), "
+        "snapshot_id::text from dw.monument order by entity_id"
+    ).fetchall()
+    assert rows == [
+        (
+            "CL00002",
+            "CL001-002----",
+            "Ringfort - rath",
+            "CLARE",
+            513778,
+            2157,
+            result.run_id,
+        ),  # its own ITM_E
+        ("CL00003", "CL001-003----", "Ringfort - rath", "CLARE", None, None, result.run_id),
+    ]
+    assert result.detail == {"without_location": 1}
