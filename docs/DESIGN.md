@@ -925,7 +925,8 @@ Decided 3 December 2026 (grilled before building; every layer's licence checked 
   decision class, never as a rate, and the councils nearby that rarely state homes are named.
 - **Questions for the section 247 meeting** come from a fixed table in code, each naming the finding
   that raised it: a SAC or SPA within 1 km (is screening for appropriate assessment needed?), 10 or
-  more homes (Part V), 2 or more homes (a Confirmation of Feasibility from Uisce Éireann, linked to the
+  more homes (Part V), a recorded monument within 1 km (is an archaeological assessment needed?),
+  2 or more homes (a Confirmation of Feasibility from Uisce Éireann, linked to the
   capacity register, whose ratings are never copied).
 - **Layers and licences** (checked 3 December 2026; all CC BY 4.0 unless said): the EPA Radon Risk
   Map (its server challenges automated requests and it is never updated, so one dated snapshot in
@@ -952,6 +953,10 @@ Decided 3 December 2026 (grilled before building; every layer's licence checked 
   OpenFreeMap serves the map's tiles, so it can see the area viewed, and the page says so.
 - **M18b, monuments:** the table and its source ship first (`dw.monument`, §6); the screen reads
   them in the next pull request, after a pipeline run, and must name the records it cannot place.
+- **M18b, monuments, as built:** the screen returns how many records lie within 1 km, the nearest
+  ten (central Dublin has 684), each linked to the Historic Environment Viewer, and how many of the
+  county's records give no location; the page says that number even when none is nearby. One within
+  1 km raises the question "Is an archaeological assessment needed for this proposal?".
 
 **M19. Permit costs.** The cost page fills in two lines the user now types:
 

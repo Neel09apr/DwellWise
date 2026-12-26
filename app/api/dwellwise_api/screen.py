@@ -1,16 +1,17 @@
 """Screening a location the user marks (DESIGN.md §17, M18): the record within 1 km of it.
 
-From data already loaded: the town it is in or nearest to, protected sites, and planning applications by
-scheme size; then the questions those findings raise for the council's section 247 meeting, written by
-code. It describes the location's surroundings; it never says whether permission would be granted and
-never values the land. The location is not stored, logged or cached: it travels in the request body and
-is snapped to a 10 m grid before any query.
+From data already loaded: the town it is in or nearest to, protected sites, recorded monuments, and
+planning applications by scheme size; then the questions those findings raise for the council's section
+247 meeting, written by code. It describes the location's surroundings; it never says whether permission
+would be granted and never values the land. The location is not stored, logged or cached: it travels in
+the request body and is snapped to a 10 m grid before any query.
 """
 
 from __future__ import annotations
 
 import json
 from datetime import date
+from urllib.parse import quote
 
 from . import repositories as repo
 from .activity import CLASSES, SPARSE_BELOW
@@ -19,6 +20,8 @@ from .brief import HOMES, PRECEDENT_YEARS, PROTECTED_ATTRIBUTION, RECENT_LIMIT, 
 from .schemas import (
     DecisionCounts,
     MeetingQuestion,
+    Monument,
+    Monuments,
     NearbyApplication,
     NearbyApplications,
     ProtectedSite,
@@ -33,7 +36,12 @@ DECIMALS = 4  # longitude and latitude to about 10 m before the query; ITM snaps
 NEAR_M = 1000  # one radius for every layer
 TOWN_M = 10_000  # beyond this, no town is named: only the county
 MAX_AREA_M2 = 2_000_000  # 200 ha, about a township
-PENDING_LAYERS = ["monuments", "radon", "landslide", "zoning"]
+PENDING_LAYERS = ["radon", "landslide", "zoning"]
+MONUMENT_ATTRIBUTION = "Sites and Monuments Record, National Monuments Service. CC BY 4.0."
+MONUMENT_RECORD = (  # the Historic Environment Viewer at one record, as the Service links it
+    "https://heritagedata.maps.arcgis.com/apps/webappviewer/index.html"
+    "?id=0c9eb9575b544081b0d296436d8f60f8&query=18a4b61b268-layer-9%2CSMRS%2C"
+)
 REGISTER = (
     "https://www.water.ie/connections/developer-services/capacity-registers/"
     "wastewater-treatment-capacity-register"
@@ -72,6 +80,8 @@ def screen(conn, request: ScreenRequest, today: date) -> Screen:
         raise Refused("The location is not in any county DwellWise covers.")
     counts = {c: int(data["residential"].get(c, 0)) for c in CLASSES}
     sites = [ProtectedSite(**s, band=band(s["distance_m"])) for s in data["protected"]]
+    found = data["monuments"]
+    nearest = [Monument(**m, url=MONUMENT_RECORD + quote(m["smr_number"])) for m in found["nearest"]]
     return Screen(
         county=data["county"],
         settlement=ScreenSettlement(**data["settlement"]) if data["settlement"] else None,
@@ -81,6 +91,14 @@ def screen(conn, request: ScreenRequest, today: date) -> Screen:
             sites=sites,
             captured_at=data["protected_captured_at"],
             attribution=PROTECTED_ATTRIBUTION,
+        ),
+        monuments=Monuments(
+            radius_m=NEAR_M,
+            total=found["total"],
+            nearest=nearest,
+            unplaced=found["unplaced"],
+            captured_at=found["captured_at"],
+            attribution=MONUMENT_ATTRIBUTION,
         ),
         applications=NearbyApplications(
             since=since,
@@ -94,7 +112,7 @@ def screen(conn, request: ScreenRequest, today: date) -> Screen:
             captured_at=data["captured_at"],
             attribution=ATTRIBUTION,
         ),
-        questions=questions(sites, size),
+        questions=questions(sites, nearest, size),
         pending=PENDING_LAYERS,
         note=NOTE,
     )
@@ -119,7 +137,9 @@ def where(distance_m: int) -> str:
     return "on the location" if distance_m <= 0 else f"{distance_m} m away"
 
 
-def questions(sites: list[ProtectedSite], size: Size | None) -> list[MeetingQuestion]:
+def questions(
+    sites: list[ProtectedSite], monuments: list[Monument], size: Size | None
+) -> list[MeetingQuestion]:
     """One question per finding that raises one, in a fixed order. The wording is code, never the model."""
     asked = []
     european = [s for s in sites if s.designation in ("SAC", "SPA")]
@@ -131,6 +151,16 @@ def questions(sites: list[ProtectedSite], size: Size | None) -> list[MeetingQues
                 question="Is screening for appropriate assessment needed for this proposal?",
                 because=f"{named(nearest)} is {where(nearest.distance_m)}.",
                 link=nearest.url,
+            )
+        )
+    if monuments:
+        first = monuments[0]  # nearest first
+        asked.append(
+            MeetingQuestion(
+                topic="archaeology",
+                question="Is an archaeological assessment needed for this proposal?",
+                because=f"The nearest recorded monument ({first.kind}) is {where(first.distance_m)}.",
+                link=first.url,
             )
         )
     low = HOMES[size][0] if size else 0

@@ -46,6 +46,15 @@ ROW = {
         },
     ],  # fmt: skip
     "protected_captured_at": None,
+    "monuments": {
+        "total": 12,
+        "nearest": [
+            {"smr_number": "KD035-022----", "kind": "Ringfort - rath", "distance_m": 0},
+            {"smr_number": "KD035-023*", "kind": "Castle - motte", "distance_m": 420},
+        ],
+        "unplaced": 31,
+        "captured_at": None,
+    },
 }
 
 
@@ -67,8 +76,8 @@ def test_one_round_trip_with_the_location_as_geojson_and_the_size_as_bounds():
     assert (r.granted, r.pending, r.refused, r.total) == (2, 1, 0, 3)
     assert s.applications.recent[0].distance_m == 340
     assert [(p.site_code, p.band) for p in s.protected.sites] == [("000009", "touches"), ("004001", "1km")]
-    assert [q.topic for q in s.questions] == ["appropriate-assessment", "part-v", "wastewater"]
-    assert s.pending == ["monuments", "radon", "landslide", "zoning"]
+    assert [q.topic for q in s.questions] == ["appropriate-assessment", "archaeology", "part-v", "wastewater"]
+    assert s.pending == ["radon", "landslide", "zoning"]
 
 
 def test_no_town_within_10_km_names_only_the_county():
@@ -119,18 +128,18 @@ def test_the_request_refuses_what_cannot_be_screened(body):
 
 
 def test_questions_follow_findings_and_size_only():
-    assert questions([], None) == []
-    assert questions([site("NHA", 0)], None) == []  # an NHA raises no appropriate assessment question
-    aa = questions([site("SPA", 480), site("SAC", 900)], None)
+    assert questions([], [], None) == []
+    assert questions([site("NHA", 0)], [], None) == []  # an NHA raises no appropriate assessment question
+    aa = questions([site("SPA", 480), site("SAC", 900)], [], None)
     assert [q.topic for q in aa] == ["appropriate-assessment"]
     assert aa[0].because == "Bog (SPA) is 480 m away."
-    assert questions([site("SAC", 0)], None)[0].because == "Bog (SAC) is on the location."
+    assert questions([site("SAC", 0)], [], None)[0].because == "Bog (SAC) is on the location."
     named = site("SAC", 0).model_copy(update={"name": "Bog SAC"})  # as the NPWS publishes most names
-    assert questions([named], None)[0].because == "Bog SAC is on the location."
-    assert [q.topic for q in questions([], Size.ONE)] == []
-    assert [q.topic for q in questions([], Size.SMALL)] == ["wastewater"]
-    assert [q.topic for q in questions([], Size.MEDIUM)] == ["part-v", "wastewater"]
-    assert [q.topic for q in questions([], Size.LARGE)] == ["part-v", "wastewater"]
+    assert questions([named], [], None)[0].because == "Bog SAC is on the location."
+    assert [q.topic for q in questions([], [], Size.ONE)] == []
+    assert [q.topic for q in questions([], [], Size.SMALL)] == ["wastewater"]
+    assert [q.topic for q in questions([], [], Size.MEDIUM)] == ["part-v", "wastewater"]
+    assert [q.topic for q in questions([], [], Size.LARGE)] == ["part-v", "wastewater"]
 
 
 def test_no_coordinate_finer_than_four_decimals_reaches_the_database():
@@ -142,3 +151,28 @@ def test_no_coordinate_finer_than_four_decimals_reaches_the_database():
     screen(conn, ScreenRequest(location={"type": "Polygon", "coordinates": [ring]}), TODAY)
     sent = json.loads(conn.params["geojson"])["coordinates"][0]
     assert sent[0] == [-7.0, 53.0] and sent[1] == [-6.99, 53.0001] and sent[0] == sent[-1]
+
+
+def test_monuments_carry_their_total_their_records_and_how_many_have_no_location():
+    s = screen(CountingConn(ROW), ScreenRequest(**POINT), TODAY)
+    assert (s.monuments.total, len(s.monuments.nearest), s.monuments.unplaced) == (12, 2, 31)
+    assert s.monuments.nearest[0].url.endswith("%2CSMRS%2CKD035-022----")
+    assert s.monuments.nearest[1].url.endswith("%2CSMRS%2CKD035-023%2A")
+    asked = next(q for q in s.questions if q.topic == "archaeology")
+    assert asked.because == "The nearest recorded monument (Ringfort - rath) is on the location."
+    assert asked.link == s.monuments.nearest[0].url
+
+
+def test_no_monument_nearby_raises_no_archaeology_question():
+    none = {**ROW, "monuments": {**ROW["monuments"], "total": 0, "nearest": []}}
+    s = screen(CountingConn(none), ScreenRequest(**POINT), TODAY)
+    assert "archaeology" not in [q.topic for q in s.questions]
+    assert s.monuments.unplaced == 31  # still said: these could be anywhere in the county
+
+
+def test_the_monuments_credit_is_the_pipelines():
+    from dwellwise_pipeline.sources import SOURCES
+
+    from dwellwise_api.screen import MONUMENT_ATTRIBUTION
+
+    assert SOURCES["monuments"].attribution == MONUMENT_ATTRIBUTION

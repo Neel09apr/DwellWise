@@ -54,6 +54,22 @@ PROTECTED = [  # designation, code, box
     ("SAC", "000002", (-6.86, 53.0, -6.85, 53.01)),  # about 8 km east: outside 5 km
 ]
 
+MONUMENTS = [  # record, county, where (None: the record gives no location)
+    ("KD035-001----", "KILDARE", (-6.986, 53.005)),  # about 70 m from the pin the screen tests use
+    ("KD035-002----", "KILDARE", (-6.995, 53.005)),  # about 670 m
+    ("KD035-003----", "KILDARE", (-6.96, 53.005)),  # about 1.7 km: outside
+    ("KD035-004----", "KILDARE", None),
+    ("KD035-005----", "KILDARE", None),
+    ("MA060-001----", "MAYO", None),
+]
+
+
+def monument(smr: str, county: str, where: tuple | None) -> dict:
+    return {
+        "entity_id": smr, "smr_number": smr, "class": "Enclosure", "county": county,
+        "geometry": point(*where) if where else None,
+    }  # fmt: skip
+
 
 def application(number, county, received, cls, residential, where, units=None, link=None) -> dict:
     return {
@@ -89,6 +105,7 @@ def client():
         seed(conn, "planning", [application(*a) for a in APPLICATIONS])
         for name in ("sac", "spa", "nha"):  # one designation per run, as the pipeline loads them
             seed(conn, name, [site(*p) for p in PROTECTED if p[0] == name.upper()])
+        seed(conn, "monuments", [monument(*m) for m in MONUMENTS])
     with TestClient(create_app(Settings(database_url=URL))) as c:
         yield c
 
@@ -114,7 +131,15 @@ def test_detail_has_location_area_and_sources(client):
     assert body["name"] == "Castlebar" and body["county"] == "MAYO"
     assert 53.85 < body["latitude"] < 53.87 and -9.31 < body["longitude"] < -9.28
     assert body["area_km2"] > 0
-    loaded = ["counties", "settlements", "planning", "sac", "spa", "nha"]  # in the pipeline's order
+    loaded = [
+        "counties",
+        "settlements",
+        "planning",
+        "sac",
+        "spa",
+        "nha",
+        "monuments",
+    ]  # in the pipeline's order
     assert [s["name"] for s in body["sources"]] == loaded
     assert body["sources"][0]["attribution"] == SOURCES["counties"].attribution
 
@@ -434,7 +459,13 @@ def test_screening_a_point_in_athy_finds_the_town_sites_and_applications_within_
     apps = s["applications"]
     assert apps["all_applications"] == 3  # K1-K3; K4 is older than five years
     assert apps["residential"]["total"] == 0  # none states 10 to 99 homes
-    assert [q["topic"] for q in s["questions"]] == ["appropriate-assessment", "part-v", "wastewater"]
+    assert [q["topic"] for q in s["questions"]] == [
+        "appropriate-assessment", "archaeology", "part-v", "wastewater",
+    ]  # fmt: skip
+    found = s["monuments"]
+    assert (found["total"], found["unplaced"]) == (2, 2)  # Mayo's record without a location is not counted
+    assert [m["smr_number"] for m in found["nearest"]] == ["KD035-001----", "KD035-002----"]
+    assert 50 <= found["nearest"][0]["distance_m"] <= 90 and found["captured_at"]
     every = client.post("/v1/sites/screen", json={"location": body["location"]}).json()["applications"]
     assert (every["residential"]["granted"], every["residential"]["pending"]) == (1, 1)
     assert all(300 <= a["distance_m"] <= 380 and a["distance_m"] % 10 == 0 for a in every["recent"])

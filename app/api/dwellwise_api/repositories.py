@@ -302,13 +302,27 @@ def site_screen(
                 where residential
                   and (%(low)s::int is null
                        or greatest(coalesce(units_stated, 1), 1) between %(low)s and %(high)s)
+            ), here as (
+                -- the county under the location, else the nearest within 1 km (coastlines are simplified)
+                select c.name from dw.county c, loc
+                where ST_DWithin(c.boundary, ST_PointOnSurface(loc.g), 1000)
+                order by ST_Distance(c.boundary, ST_PointOnSurface(loc.g)), c.name limit 1
+            ), mons as (
+                select m.smr_number, m.class as kind, ST_Distance(m.location, loc.g) as d
+                from dw.monument m, loc where ST_DWithin(m.location, loc.g, %(near)s)
             )
             select
                 (select coalesce(round(ST_Area(g)), 0)::int from given) as area_m2,
-                -- the county under the location, else the nearest within 1 km (coastlines are simplified)
-                (select c.name from dw.county c, loc
-                 where ST_DWithin(c.boundary, ST_PointOnSurface(loc.g), 1000)
-                 order by ST_Distance(c.boundary, ST_PointOnSurface(loc.g)), c.name limit 1) as county,
+                (select name from here) as county,
+                json_build_object(
+                    'total', (select count(*) from mons),
+                    'nearest', (select coalesce(json_agg(n), '[]') from (
+                        select smr_number, kind, (round(d / 10) * 10)::int as distance_m
+                        from mons order by d, smr_number limit %(limit)s) n),
+                    'unplaced', (select count(*) from dw.monument
+                                 where location is null and county = (select name from here)),
+                    'captured_at', (select max(fetched_at) from dw.snapshot
+                                    where source = 'monuments' and status = 'loaded')) as monuments,
                 (select json_build_object('code', s.code, 'name', s.name,
                         'distance_m', (round(ST_Distance(s.boundary, loc.g) / 10) * 10)::int)
                  from dw.settlement s, loc
