@@ -5,7 +5,7 @@ sources in its ``after``) and the order the API lists sources in. Each run
 registers its source in ``dw.source``; the API reads that table.
 """
 
-from . import commencements, counties, planning, prices, protected, settlements
+from . import commencements, counties, monuments, planning, prices, protected, settlements
 from .base import Source
 
 SOURCES: dict[str, Source] = {
@@ -19,5 +19,6 @@ SOURCES: dict[str, Source] = {
         protected.NHA,
         commencements.SOURCE,
         prices.SOURCE,
+        monuments.SOURCE,
     )
 }

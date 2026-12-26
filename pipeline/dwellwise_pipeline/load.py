@@ -176,6 +176,24 @@ def load_prices(cur, rows: list[dict], snapshot_id: str) -> dict:
     return {}
 
 
+MONUMENT_COLUMNS = {
+    "entity_id": "text", "smr_number": "text", "class": "text", "county": "text", "geometry": "text",
+}  # fmt: skip
+
+
+def load_monuments(cur, rows: list[dict], snapshot_id: str) -> dict:
+    """COPY into staging, then replace the table. A record without a location keeps a null one."""
+    _stage(cur, "stage_monument", MONUMENT_COLUMNS, rows)
+    cur.execute("delete from dw.monument")
+    cur.execute(
+        "insert into dw.monument (entity_id, smr_number, class, county, location, snapshot_id) "
+        "select entity_id, smr_number, class, county, "
+        "ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(geometry), 4326), 2157), %s from stage_monument",
+        (snapshot_id,),
+    )
+    return {"without_location": sum(1 for r in rows if r["geometry"] is None)}
+
+
 LOADERS: dict[str, Callable[..., dict]] = {
     "county": load_counties,
     "settlement": load_settlements,
@@ -183,4 +201,5 @@ LOADERS: dict[str, Callable[..., dict]] = {
     "protected_site": load_protected,
     "commencement": load_commencements,
     "price": load_prices,
+    "monument": load_monuments,
 }
