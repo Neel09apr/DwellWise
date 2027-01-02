@@ -23,7 +23,7 @@ const LINKS = [
   { id: "precedents", label: "Planning decisions" },
   { id: "building", label: "Construction started" },
   { id: "prices", label: "Sale prices" },
-  { id: "map-title", label: "Map of schemes" },
+  { id: "map", label: "Map of schemes" },
   { id: "protected", label: "Protected sites" },
   { id: "wastewater", label: "Wastewater" },
   { id: "sources", label: "Sources" },

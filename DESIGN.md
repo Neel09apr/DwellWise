@@ -117,8 +117,8 @@ close it".
 
 - **Header:** logo, three links and town search, 64px and sticky. Towns stays marked on county and brief pages. Below
   1024px the links move into a Menu popover. Ireland's page has its own search instead.
-- **Section links:** a row under the summary that stays on screen and marks the section being read. Side by side
-  sections are settled by which started last, or by the link just followed. Neither row sticks on a short or heavily
+- **Section links:** a row under the summary that stays on screen and marks the section being read. Where
+  sections sit side by side it follows the main column, and marks a side section only when its link was followed. Neither row sticks on a short or heavily
   zoomed screen.
 - **Fact band:** the same facts in the same places on every town. A fact that is loading, failed or unpublished says
   so; it never disappears or shows a zero.

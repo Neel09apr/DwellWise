@@ -16,7 +16,7 @@ export function DevelopmentMap({ county, town }: { county?: string; town?: Town 
     town?.code ?? county ?? "ireland",
   );
   return (
-    <section aria-labelledby="map-title">
+    <section id="map" aria-labelledby="map-title">
       <h2 id="map-title">
         Schemes of five homes or more, last 12 months
       </h2>

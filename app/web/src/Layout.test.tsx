@@ -57,6 +57,19 @@ it("moves from the search to its results by keyboard, and Escape clears it", asy
   expect(screen.queryByRole("link", { name: /Navan/ })).toBeNull();
 });
 
+it("leaves the search when a result is chosen, so a phone's keyboard closes", async () => {
+  const found = [{ code: "11016", name: "Navan", county: "MEATH" }];
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(found), { status: 200 })));
+  open("/costs");
+  const input = screen.getByLabelText<HTMLInputElement>("Find a town or village");
+  input.focus();
+  fireEvent.change(input, { target: { value: "nav" } });
+  fireEvent.click(await screen.findByRole("link", { name: /Navan/ }));
+  await screen.findByText("/costs");
+  expect(input.value).toBe("");
+  expect(document.activeElement).not.toBe(input);
+});
+
 it("gives planning counts and never a share granted, which would read as a likelihood", () => {
   const counts = { granted: 83, refused: 17, pending: 5, withdrawn: 0, other: 0, total: 105 };
   const data = { residential: null, totals: counts, months: [], counties: [] } as unknown as ApplicationStats;

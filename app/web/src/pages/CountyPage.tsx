@@ -13,7 +13,7 @@ const LINKS = [
   { id: "towns", label: "Towns compared" },
   { id: "activity", label: "Planning applications" },
   { id: "building", label: "Construction started" },
-  { id: "map-title", label: "Map of schemes" },
+  { id: "map", label: "Map of schemes" },
   { id: "prices-title", label: "Sale prices" },
   { id: "settlements", label: "Towns A to Z" },
 ];

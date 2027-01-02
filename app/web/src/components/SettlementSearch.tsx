@@ -42,6 +42,12 @@ export function SettlementSearch({ compact = false }: { compact?: boolean }) {
     };
   }, [query]);
 
+  // The header outlives the page: put the phone's keyboard away as well as the results.
+  const leave = () => {
+    setQuery("");
+    box.current?.querySelector("input")?.blur();
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     const input = box.current?.querySelector("input");
     if (event.key === "Escape") {
@@ -83,7 +89,7 @@ export function SettlementSearch({ compact = false }: { compact?: boolean }) {
         <ul className="rows">
           {state.results.map((s) => (
             <li key={s.code}>
-              <Link to={`/settlements/${encodeURIComponent(s.code)}`} className="row" onClick={() => setQuery("")}>
+              <Link to={`/settlements/${encodeURIComponent(s.code)}`} className="row" onClick={leave}>
                 <span>{s.name}</span>
                 <span className="row-meta">{s.county ? titleCase(s.county) : ""}</span>
               </Link>

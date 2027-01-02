@@ -190,7 +190,8 @@ section > h2 + :is(.headline, .price-area, .legend, .rows, .letter, .ask-form, .
 .sources li { padding-block: 8px; border-bottom: 1px solid var(--rule); font-size: var(--small); line-height: 1.5rem; }
 .half .sources li { display: flex; justify-content: space-between; gap: 0 16px; flex-wrap: wrap; }
 .letter { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 16px; margin-bottom: 24px; }
-.letter-mark { padding-top: 12px; }
+.letter-mark { line-height: 48px; } /* level with its first row */
+.price-area + .price-area { margin-top: 32px; }
 
 /* ---- tables ------------------------------------------------------------------------- */
 table { width: 100%; margin-top: 24px; border-collapse: separate; border-spacing: 0; font-size: var(--small); line-height: 1.5rem; }
