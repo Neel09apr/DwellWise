@@ -47,6 +47,24 @@ ROW = {
     ],  # fmt: skip
     "protected_captured_at": None,
     "radon": [{"one_in": 10, "distance_m": 0}, {"one_in": 5, "distance_m": 380}],
+    "zoning": {
+        "covered": True,
+        "zones": [
+            {
+                "zone": "C - New Residential",
+                "objective": "To provide for new homes",
+                "category": "New/proposed residential",
+                "authority": "Kildare",
+                "plan": "Athy Local Area Plan",
+                "plan_level": "LAP",
+                "plan_from": "2021-06-01",
+                "plan_to": "2026-12-03",
+                "link": "https://kildare.ie/athy",
+                "distance_m": 0,
+            }
+        ],
+        "captured_at": None,
+    },
     "monuments": {
         "total": 12,
         "nearest": [
@@ -78,7 +96,7 @@ def test_one_round_trip_with_the_location_as_geojson_and_the_size_as_bounds():
     assert s.applications.recent[0].distance_m == 340
     assert [(p.site_code, p.band) for p in s.protected.sites] == [("000009", "touches"), ("004001", "1km")]
     assert [q.topic for q in s.questions] == ["appropriate-assessment", "archaeology", "part-v", "wastewater"]
-    assert s.pending == ["landslide", "zoning"]
+    assert s.pending == ["landslide"]
 
 
 def test_no_town_within_10_km_names_only_the_county():
@@ -174,10 +192,26 @@ def test_no_monument_nearby_raises_no_archaeology_question():
 def test_the_credits_are_the_pipelines():
     from dwellwise_pipeline.sources import SOURCES
 
-    from dwellwise_api.screen import MONUMENT_ATTRIBUTION, RADON_ATTRIBUTION
+    from dwellwise_api.screen import MONUMENT_ATTRIBUTION, RADON_ATTRIBUTION, ZONING_ATTRIBUTION
 
     assert SOURCES["monuments"].attribution == MONUMENT_ATTRIBUTION
     assert SOURCES["radon"].attribution == RADON_ATTRIBUTION
+    assert SOURCES["zoning"].attribution == ZONING_ATTRIBUTION
+
+
+def test_a_plan_has_ended_the_day_after_its_last_and_a_cut_objective_says_so():
+    (found,) = ROW["zoning"]["zones"]
+
+    def read(day=TODAY, **changes):
+        row = {**ROW, "zoning": {**ROW["zoning"], "zones": [{**found, **changes}]}}
+        return screen(CountingConn(row), ScreenRequest(**POINT), day).zoning.zones[0]
+
+    assert read().plan_ended is False  # its last day
+    assert read(date(2026, 12, 4)).plan_ended is True
+    assert read().objective == "To provide for new homes"
+    assert read(objective="x" * 254).objective == "x" * 254
+    assert read(objective="x" * 255).objective == "x" * 255 + "…"
+    assert read(objective=None).objective is None
 
 
 def test_radon_is_the_locations_own_area_and_any_higher_risk_nearby():

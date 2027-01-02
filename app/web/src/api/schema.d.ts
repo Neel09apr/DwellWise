@@ -939,6 +939,7 @@ export interface components {
             protected: components["schemas"]["ProtectedSites"];
             monuments: components["schemas"]["Monuments"];
             radon: components["schemas"]["Radon"];
+            zoning: components["schemas"]["Zoning"];
             applications: components["schemas"]["NearbyApplications"];
             /** Questions */
             questions: components["schemas"]["MeetingQuestion"][];
@@ -1089,6 +1090,56 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * Zone
+         * @description One zone of a council's plan, in the council's words, with the national type matched to it.
+         */
+        Zone: {
+            /** Zone */
+            zone: string;
+            /** Objective */
+            objective: string | null;
+            /** Category */
+            category: string;
+            /** Authority */
+            authority: string;
+            /** Plan */
+            plan: string;
+            /** Plan Level */
+            plan_level: string;
+            /**
+             * Plan From
+             * Format: date
+             */
+            plan_from: string;
+            /**
+             * Plan To
+             * Format: date
+             */
+            plan_to: string;
+            /** Plan Ended */
+            plan_ended: boolean;
+            /** Link */
+            link: string | null;
+            /** Distance M */
+            distance_m: number;
+        };
+        /**
+         * Zoning
+         * @description What a generalised, non-statutory copy of the councils' zoning shows. The plan is the record.
+         */
+        Zoning: {
+            /** Radius M */
+            radius_m: number;
+            /** Covered */
+            covered: boolean;
+            /** Zones */
+            zones: components["schemas"]["Zone"][];
+            /** Captured At */
+            captured_at: string | null;
+            /** Attribution */
+            attribution: string;
         };
     };
     responses: never;

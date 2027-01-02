@@ -310,6 +310,14 @@ def site_screen(
             ), mons as (
                 select m.smr_number, m.class as kind, ST_Distance(m.location, loc.g) as d
                 from dw.monument m, loc where ST_DWithin(m.location, loc.g, %(near)s)
+            ), zones as (
+                -- each zone of a plan once, at its nearest area
+                select z.zone, z.objective, z.category, z.authority, z.plan, z.plan_level, z.plan_from,
+                       z.plan_to, z.link,
+                       (round(min(ST_Distance(a.boundary, loc.g)) / 10) * 10)::int as distance_m,
+                       row_number() over (order by min(ST_Distance(a.boundary, loc.g)), z.id) as place
+                from dw.zoning_area a join dw.zoning z on z.id = a.zoning_id, loc
+                where ST_DWithin(a.boundary, loc.g, %(near)s) group by z.id
             )
             select
                 (select coalesce(round(ST_Area(g)), 0)::int from given) as area_m2,
@@ -323,6 +331,13 @@ def site_screen(
                                  where location is null and county = (select name from here)),
                     'captured_at', (select max(fetched_at) from dw.snapshot
                                     where source = 'monuments' and status = 'loaded')) as monuments,
+                json_build_object(
+                    'covered', (select exists (select from dw.zoning
+                                where position((select name from here) in upper(authority)) > 0)),
+                    'zones', (select coalesce(json_agg(to_jsonb(z) - 'place' order by place), '[]')
+                              from zones z where distance_m = 0 or place = 1),
+                    'captured_at', (select max(fetched_at) from dw.snapshot
+                                    where source = 'zoning' and status = 'loaded')) as zoning,
                 -- each radon statement within reach once, at its nearest; on a tie the higher risk first
                 (select coalesce(json_agg(json_build_object('one_in', one_in,
                         'distance_m', (round(d / 10) * 10)::int) order by d, one_in), '[]') from (

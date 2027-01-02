@@ -375,6 +375,32 @@ class Radon(BaseModel):
     attribution: str
 
 
+class Zone(BaseModel):
+    """One zone of a council's plan, in the council's words, with the national type matched to it."""
+
+    zone: str
+    objective: str | None
+    category: str
+    authority: str
+    plan: str
+    plan_level: str  # DP (development plan) | LAP (local area plan)
+    plan_from: date
+    plan_to: date
+    plan_ended: bool  # the end date has passed: a newer plan may apply
+    link: str | None
+    distance_m: int  # from the location, rounded to 10 m
+
+
+class Zoning(BaseModel):
+    """What a generalised, non-statutory copy of the councils' zoning shows. The plan is the record."""
+
+    radius_m: int
+    covered: bool  # False where the copy has no plan of any council in the county
+    zones: list[Zone]  # every zone on the location; with none, the nearest within radius_m
+    captured_at: datetime | None
+    attribution: str
+
+
 class MeetingQuestion(BaseModel):
     """A question for the section 247 meeting, written by code from one finding. Never advice."""
 
@@ -393,6 +419,7 @@ class Screen(BaseModel):
     protected: ProtectedSites
     monuments: Monuments
     radon: Radon
+    zoning: Zoning
     applications: NearbyApplications
     questions: list[MeetingQuestion]
     pending: list[str]  # layers not screened yet

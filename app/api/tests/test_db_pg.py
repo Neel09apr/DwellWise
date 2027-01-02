@@ -59,6 +59,11 @@ RADON = [  # one in N homes, box: Athy lies in the first, the second starts abou
     (5, (-6.98, 52.95, -6.9, 53.05)),
     (20, (-6.9, 52.95, -6.8, 53.05)),  # beyond 1 km
 ]
+ZONES = [  # zone, plan level, box: the pin is in the first two, 340 m from the third
+    ("A - Town Centre", "DP", (-7.0, 53.0, -6.98, 53.01)),
+    ("SPA1", "LAP", (-6.99, 53.0, -6.984, 53.01)),
+    ("F - Open Space", "DP", (-6.98, 53.0, -6.97, 53.01)),
+]
 MONUMENTS = [  # record, county, where (None: the record gives no location)
     ("KD035-001----", "KILDARE", (-6.986, 53.005)),  # about 70 m from the pin the screen tests use
     ("KD035-002----", "KILDARE", (-6.995, 53.005)),  # about 670 m
@@ -111,6 +116,12 @@ def client():
         for name in ("sac", "spa", "nha"):  # one designation per run, as the pipeline loads them
             seed(conn, name, [site(*p) for p in PROTECTED if p[0] == name.upper()])
         seed(conn, "radon", [{"one_in": n, "geometry": box(*b)} for n, b in RADON])
+        seed(conn, "zoning", [
+            {"authority": "Kildare", "plan": "Athy Plan", "plan_level": level, "plan_from": "2021-06-01",
+             "plan_to": "2027-05-31", "zone": zone, "objective": None, "category": "General", "link": None,
+             "geometry": box(*b)}
+            for zone, level, b in ZONES
+        ])  # fmt: skip
         seed(conn, "monuments", [monument(*m) for m in MONUMENTS])
     with TestClient(create_app(Settings(database_url=URL))) as c:
         yield c
@@ -471,6 +482,11 @@ def test_screening_a_point_in_athy_finds_the_town_sites_and_applications_within_
     assert s["radon"]["one_in"] == 10
     (near,) = s["radon"]["higher"]
     assert near["one_in"] == 5 and 300 <= near["distance_m"] <= 370
+    assert s["zoning"]["covered"] is True and s["zoning"]["captured_at"]
+    assert [(z["zone"], z["distance_m"]) for z in s["zoning"]["zones"]] == [
+        ("A - Town Centre", 0),
+        ("SPA1", 0),
+    ]
     found = s["monuments"]
     assert (found["total"], found["unplaced"]) == (2, 2)  # Mayo's record without a location is not counted
     assert [m["smr_number"] for m in found["nearest"]] == ["KD035-001----", "KD035-002----"]
@@ -485,6 +501,17 @@ def test_screening_open_country_names_the_county_and_no_town_beyond_10_km(client
     assert s.status_code == 200, s.text
     assert (s.json()["county"], s.json()["settlement"]) == ("MAYO", None)
     assert (s.json()["radon"]["one_in"], s.json()["radon"]["higher"]) == (None, [])  # no area there
+    assert (s.json()["zoning"]["covered"], s.json()["zoning"]["zones"]) == (False, [])  # no Mayo plan
+
+
+def test_a_location_in_no_zone_is_given_only_the_nearest_within_1_km(client):
+    def zones(lng):
+        body = {"location": {"type": "Point", "coordinates": [lng, 53.005]}}
+        return client.post("/v1/sites/screen", json=body).json()["zoning"]["zones"]
+
+    (near,) = zones(-6.965)  # 340 m east of the open space; the town centre is about 1 km away
+    assert near["zone"] == "F - Open Space" and 300 <= near["distance_m"] <= 370
+    assert zones(-6.95) == []
     near = client.post(
         "/v1/sites/screen", json={"location": {"type": "Point", "coordinates": [-9.25, 53.86]}}
     ).json()["settlement"]

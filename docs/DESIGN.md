@@ -984,6 +984,11 @@ Decided 3 December 2026 (grilled before building; every layer's licence checked 
   (the nearest area within 100 m where a thin gap was left, otherwise "no statement"), and any area of
   higher risk within 1 km with its distance. It is worded as a prediction for the area, and raises no
   section 247 question: radon protection belongs to the building regulations, which have a separate EPA map.
+- **M18b, zoning, as built:** the screen gives every zone on the location, or the nearest within 1 km
+  when there is none: the national type, the council's zone and objective, the plan with its dates (and
+  that it has ended, when it has) and its link. The page calls it a generalised copy and never the legal
+  zoning. Half of the towns' centre points lie in no zone, so "no zone" is explained, and a county with
+  no plan in the copy (Donegal) is told apart. It raises no section 247 question.
 - **M18b, monuments, as built:** the screen returns how many records lie within 1 km, the nearest
   ten (central Dublin has 684), each linked to the Historic Environment Viewer, and how many of the
   county's records give no location; the page says that number even when none is nearby. One within
