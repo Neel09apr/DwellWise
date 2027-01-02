@@ -28,8 +28,11 @@ export function SectionLinks({ links }: { links: { id: string; label: string }[]
       // scroll-padding-top is where a followed link stops: below whatever is stuck to the top of the screen.
       const line = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + 16;
       const places = ids.split(" ").flatMap((id) => {
-        const box = document.getElementById(id)?.getBoundingClientRect();
-        return box ? [{ id, top: box.top, left: Math.round(box.left) }] : [];
+        const target = document.getElementById(id);
+        if (!target) return [];
+        // A target is a section or the heading inside one: the column is the section's, or padding would count as one.
+        const column = (target.closest("section") ?? target).getBoundingClientRect();
+        return [{ id, top: target.getBoundingClientRect().top, left: Math.round(column.left) }];
       });
       const atEnd = window.scrollY + window.innerHeight >= root.scrollHeight - 2;
       setCurrent(currentSection(places, line, decodeURIComponent(window.location.hash.slice(1)), atEnd));
