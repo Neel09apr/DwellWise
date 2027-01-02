@@ -317,7 +317,7 @@ def test_zoning_keeps_each_zone_once_and_is_replaced_whole(conn, tmp_path):
 
     source = replace(SOURCES["zoning"], min_rows=1)
     store = LocalStore(tmp_path)
-    run_source(source, store, conn, fetch=lambda: {"features": [area(LA_NAME="Louth"), area()]})
+    run_source(source, store, conn, fetch=lambda: {"features": [area(LA_NAME="Louth")] * 4})
     flat = area()
     flat["geometry"]["coordinates"] = [[[-7.0, 53.0], [-7.0, 53.0], [-7.0, 53.0], [-7.0, 53.0]]]
     features = [area(), area(west=-7.5), area(ZONE_ORIG="OS", ZONE_DESC=" "), flat]
