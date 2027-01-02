@@ -182,7 +182,7 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | 3. Data: a nightly run keeps a source's rows when its data, the pipeline's code and the sources it reads are unchanged | Merged (PR #141); 59 of 63 nightly loads skipped, 27 Dec to 2 Jan |
 | v3 M18b: generalised zoning (`dw.zoning`, `dw.zoning_area`), table and source, loaded by hand, not nightly | Merged (PR #147); loaded 2 Jan (86,183 areas, 41 MB; the database at 429 of 500 MB) |
 | v3 M18b: zoning on `/sites`: the zones on the location or the nearest within 1 km, their plan and whether it has ended, and why there may be none | Merged (PR #148); live 2 Jan, checked in Navan, Naas and Letterkenny |
-| M21a: a new look (docs/redesign-proposal.md): colours, type, header with town search, section links, footer, page titles, and the town brief in two columns with charts and a map (`?settlement=` on the map endpoint); the share granted removed from Ireland and counties | In review |
+| M21a: a new look (docs/redesign-proposal.md): colours, type, header with town search, section links, footer, page titles, and the town brief in two columns with charts and a map (`?settlement=` on the map endpoint); the share granted removed from Ireland and counties | Merged (PR #149); live 2 Jan, every page type checked in Chrome. The section links marked the wrong section on Ireland and county pages; fixed in the next pull request |
 
 
 ## Next
