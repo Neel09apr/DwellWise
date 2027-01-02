@@ -179,7 +179,8 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | v3 M18b: the EPA radon map (`dw.radon_area`), one dated copy published as a release and loaded by hand, not nightly | Merged (PR #139); loaded 26 Dec (68,007 areas, 54 MB; the database at 357 of 500 MB) |
 | v3 M18b: radon on `/sites`: the EPA's statement for the location's area, and higher risk within 1 km | Merged (PR #140); live 26 Dec, checked in Navan |
 | 3. Data: a nightly run keeps a source's rows when its data, the pipeline's code and the sources it reads are unchanged | Merged (PR #141); 59 of 63 nightly loads skipped, 27 Dec to 2 Jan |
-| v3 M18b: generalised zoning (`dw.zoning`, `dw.zoning_area`), table and source, loaded by hand, not nightly. The screen reads it in the next PR | In review |
+| v3 M18b: generalised zoning (`dw.zoning`, `dw.zoning_area`), table and source, loaded by hand, not nightly | Merged (PR #147); loaded 2 Jan (86,183 areas, 41 MB; the database at 429 of 500 MB) |
+| v3 M18b: zoning on `/sites`: the zones on the location or the nearest within 1 km, their plan and whether it has ended, and why there may be none | In review |
 
 
 ## Next

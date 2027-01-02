@@ -1,7 +1,7 @@
 """Screening a location the user marks (DESIGN.md §17, M18): the record within 1 km of it.
 
 From data already loaded: the town it is in or nearest to, protected sites, recorded monuments, radon
-areas, and planning applications by scheme size; then the questions those findings raise for the
+areas, zoning, and planning applications by scheme size; then the questions those findings raise for the
 council's section 247 meeting, written by code. It describes the location's surroundings; it never says
 whether permission would be granted and never values the land. The location is not stored, logged or
 cached: it travels in the request body and is snapped to a 10 m grid before any query.
@@ -32,13 +32,19 @@ from .schemas import (
     ScreenRequest,
     ScreenSettlement,
     UnitReporting,
+    Zone,
+    Zoning,
 )
 
 DECIMALS = 4  # longitude and latitude to about 10 m before the query; ITM snaps to 10 m after
 NEAR_M = 1000  # one radius for every layer
 TOWN_M = 10_000  # beyond this, no town is named: only the county
 MAX_AREA_M2 = 2_000_000  # 200 ha, about a township
-PENDING_LAYERS = ["landslide", "zoning"]
+PENDING_LAYERS = ["landslide"]
+ZONING_ATTRIBUTION = (
+    "Generalised Zoning Types, Department of Housing, Local Government and Heritage. CC BY 4.0."
+)
+OBJECTIVE_CUT = 255  # the source cuts a longer objective here, mid-sentence
 RADON_ATTRIBUTION = (
     "Radon Risk Map of Ireland (26 December 2026), Environmental Protection Agency. CC BY 4.0."
 )
@@ -107,6 +113,13 @@ def screen(conn, request: ScreenRequest, today: date) -> Screen:
             attribution=MONUMENT_ATTRIBUTION,
         ),
         radon=radon([RadonArea(**a) for a in data["radon"]]),
+        zoning=Zoning(
+            radius_m=NEAR_M,
+            covered=data["zoning"]["covered"],
+            zones=[zone(z, today) for z in data["zoning"]["zones"]],
+            captured_at=data["zoning"]["captured_at"],
+            attribution=ZONING_ATTRIBUTION,
+        ),
         applications=NearbyApplications(
             since=since,
             years=PRECEDENT_YEARS,
@@ -134,6 +147,14 @@ def radon(areas: list[RadonArea]) -> Radon:
         higher=[a for a in areas if own is None or a.one_in < own],
         attribution=RADON_ATTRIBUTION,
     )
+
+
+def zone(found: dict, today: date) -> Zone:
+    objective = found["objective"]
+    if objective and len(objective) >= OBJECTIVE_CUT:
+        objective += "…"
+    ended = date.fromisoformat(found["plan_to"]) < today
+    return Zone(**{**found, "objective": objective}, plan_ended=ended)
 
 
 def rounded(geometry: dict) -> str:

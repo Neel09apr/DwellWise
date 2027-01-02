@@ -2,7 +2,7 @@
 
 import type { Screen } from "./api/client";
 import { distanceLabel } from "./components/protectedText";
-import { titleCase } from "./text";
+import { dayLabel, titleCase } from "./text";
 
 /** A marked location, never finer than 4 decimals (about 10 m). */
 export type Pin = { lng: number; lat: number };
@@ -42,7 +42,6 @@ export function whereLine(screen: Pick<Screen, "county" | "settlement">): string
 /** A layer the screen does not cover yet, in words. */
 const LAYERS: Record<string, string> = {
   landslide: "Landslide susceptibility",
-  zoning: "Zoning",
 };
 export const layerLabel = (id: string): string => LAYERS[id] ?? id;
 
@@ -57,6 +56,20 @@ export const questionLink = (topic: string): string => LINKS[topic] ?? "The sour
 /** The EPA's own statement for an area, as its map words it. */
 export const radonLine = (oneIn: number): string =>
   `About 1 in ${oneIn} homes in this area is likely to have high radon levels.`;
+
+/** A zone's plan, its council when the plan's name leaves it out, its dates, and that it has ended when it has. */
+export function planLine(zone: Screen["zoning"]["zones"][number]): string {
+  const dates = `${dayLabel(zone.plan_from)} to ${dayLabel(zone.plan_to)}`;
+  const plan = zone.plan.includes(zone.authority) ? zone.plan : `${zone.authority}: ${zone.plan}`;
+  return `${plan}, ${dates}.${zone.plan_ended ? " That end date has passed, so a newer plan may apply." : ""}`;
+}
+
+/** Why no zone is shown at the location. */
+export function noZoneLine(zoning: Pick<Screen["zoning"], "covered">, county: string): string {
+  return zoning.covered
+    ? "This copy shows no zone at the location. It may be a road, land its plan leaves unzoned, or a plan the copy does not hold."
+    : `This copy holds no plan for County ${titleCase(county)}, so it says nothing about the location.`;
+}
 
 /** What the county's records without a location mean for a location in it; nothing when there are none. */
 export function unplacedLine(unplaced: number, county: string): string | null {

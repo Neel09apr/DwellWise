@@ -2917,6 +2917,9 @@
           "radon": {
             "$ref": "#/components/schemas/Radon"
           },
+          "zoning": {
+            "$ref": "#/components/schemas/Zoning"
+          },
           "applications": {
             "$ref": "#/components/schemas/NearbyApplications"
           },
@@ -2947,6 +2950,7 @@
           "protected",
           "monuments",
           "radon",
+          "zoning",
           "applications",
           "questions",
           "pending",
@@ -3362,6 +3366,131 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Zone": {
+        "properties": {
+          "zone": {
+            "type": "string",
+            "title": "Zone"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "plan_level": {
+            "type": "string",
+            "title": "Plan Level"
+          },
+          "plan_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Plan From"
+          },
+          "plan_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Plan To"
+          },
+          "plan_ended": {
+            "type": "boolean",
+            "title": "Plan Ended"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone",
+          "objective",
+          "category",
+          "authority",
+          "plan",
+          "plan_level",
+          "plan_from",
+          "plan_to",
+          "plan_ended",
+          "link",
+          "distance_m"
+        ],
+        "title": "Zone",
+        "description": "One zone of a council's plan, in the council's words, with the national type matched to it."
+      },
+      "Zoning": {
+        "properties": {
+          "radius_m": {
+            "type": "integer",
+            "title": "Radius M"
+          },
+          "covered": {
+            "type": "boolean",
+            "title": "Covered"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/Zone"
+            },
+            "type": "array",
+            "title": "Zones"
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "radius_m",
+          "covered",
+          "zones",
+          "captured_at",
+          "attribution"
+        ],
+        "title": "Zoning",
+        "description": "What a generalised, non-statutory copy of the councils' zoning shows. The plan is the record."
       }
     }
   }

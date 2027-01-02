@@ -11,7 +11,19 @@ import { SitesTable } from "../components/ProtectedSites";
 import { distanceLabel } from "../components/protectedText";
 import { SizePicker, useSize } from "../components/SizePicker";
 import { Failure, Loading } from "../components/Status";
-import { layerLabel, parsePin, pickable, type Pin, pinLabel, questionLink, radonLine, unplacedLine, whereLine } from "../siteText";
+import {
+  layerLabel,
+  noZoneLine,
+  parsePin,
+  pickable,
+  type Pin,
+  pinLabel,
+  planLine,
+  questionLink,
+  radonLine,
+  unplacedLine,
+  whereLine,
+} from "../siteText";
 import { dayLabel } from "../text";
 import { useResource } from "../useResource";
 
@@ -21,6 +33,7 @@ const RADIUS_M = 1000; // drawn on the map; the API screens the same distance
 
 const FOUND = [
   { id: "questions", label: "Questions for the council" },
+  { id: "zoning", label: "Zoning" },
   { id: "protected", label: "Protected sites" },
   { id: "monuments", label: "Recorded monuments" },
   { id: "radon", label: "Radon" },
@@ -185,6 +198,8 @@ function Found({ screen, size }: { screen: Screen; size: Size | null }) {
         </p>
       </section>
 
+      <ZoningNotice screen={screen} />
+
       <section id="protected" className="notice notice-half" aria-labelledby="protected-title">
         <h2 id="protected-title">Protected sites</h2>
         <p className="notice-about">SAC, SPA and NHA sites within 1 km of the location.</p>
@@ -337,6 +352,45 @@ function RadonNotice({ radon }: { radon: Screen["radon"] }) {
         A prediction for an area, never a reading for a site or a home: only a test shows a home's radon level. Area
         edges are simplified to about 20 m. The EPA publishes a separate radon map for use with the building
         regulations. {radon.attribution}
+      </p>
+    </section>
+  );
+}
+
+function ZoningNotice({ screen: { zoning, county } }: { screen: Screen }) {
+  const here = zoning.zones.some((z) => z.distance_m === 0);
+  return (
+    <section id="zoning" className="notice" aria-labelledby="zoning-title">
+      <h2 id="zoning-title">Zoning</h2>
+      <p className="notice-about">
+        What a national, generalised copy of the councils' zoning shows. It is not the legal zoning: the council's own
+        plan is.
+      </p>
+      {!here && <p>{noZoneLine(zoning, county)}</p>}
+      {zoning.zones.length > 0 && (
+        <ul className="questions">
+          {zoning.zones.map((z) => (
+            <li key={`${z.plan}/${z.zone}/${z.objective}`}>
+              <strong>
+                {!here && `Nearest zone, ${distanceLabel(z.distance_m)} away: `}
+                {z.category}
+              </strong>
+              <span>The council's zone: {z.zone}</span>
+              {z.objective && !z.zone.includes(z.objective) && <span>Its objective: {z.objective}</span>}
+              <span>{planLine(z)}</span>
+              {z.link && (
+                <a href={z.link} target="_blank" rel="noopener noreferrer">
+                  The council's plan<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="note">
+        The location is rounded to about 10 m and zone edges to about 2 m, so check the plan's own map near an edge.
+        Zoning alone does not decide an application. {zoning.captured_at && `Copied ${dayLabel(zoning.captured_at)}. `}
+        {zoning.attribution}
       </p>
     </section>
   );

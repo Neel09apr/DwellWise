@@ -28,6 +28,27 @@ const SCREEN = {
     attribution: "NPWS.",
   },
   radon: { radius_m: 1000, one_in: 10, higher: [{ one_in: 5, distance_m: 380 }], attribution: "Radon Risk Map." },
+  zoning: {
+    radius_m: 1000,
+    covered: true,
+    zones: [
+      {
+        zone: "A2 - New Residential",
+        objective: "To provide for new homes",
+        category: "New/proposed residential",
+        authority: "Meath",
+        plan: "Meath County Development Plan",
+        plan_level: "DP",
+        plan_from: "2021-11-03",
+        plan_to: "2027-11-02",
+        plan_ended: false,
+        link: "https://meath.ie/plan",
+        distance_m: 0,
+      },
+    ],
+    captured_at: "2027-01-02T14:00:00Z",
+    attribution: "Generalised Zoning Types.",
+  },
   monuments: {
     radius_m: 1000,
     total: 36,
@@ -175,6 +196,35 @@ describe("SitesPage", () => {
     answer = () => Response.json({ ...SCREEN, radon: { ...SCREEN.radon, one_in: null, higher: [] } });
     type("53.7, -6.7");
     expect(await screen.findByText("The map makes no statement for this location.")).toBeTruthy();
+  });
+
+  it("names the zone, its plan and when the plan has ended, and never calls the copy the legal zoning", async () => {
+    show();
+    fireEvent.click(await screen.findByText("click the map"));
+    const notice = () => screen.getByRole("heading", { name: "Zoning" }).closest("section")!.textContent;
+    await screen.findByRole("heading", { name: "Zoning" });
+    expect(notice()).toContain("It is not the legal zoning");
+    expect(notice()).toContain("The council's zone: A2 - New Residential");
+    expect(notice()).not.toContain("Meath: "); // the plan names its council
+    expect(notice()).toContain("Meath County Development Plan, 3 Nov 2021 to 2 Nov 2027.");
+    expect(notice()).toContain("Its objective: To provide for new homes");
+    expect(notice()).not.toMatch(/has passed|Nearest zone|no zone/);
+    const [zone] = SCREEN.zoning.zones;
+    answer = () =>
+      Response.json({
+        ...SCREEN,
+        zoning: { ...SCREEN.zoning, zones: [{ ...zone, objective: "New Residential", plan: "Navan Plan", plan_ended: true, distance_m: 130 }] },
+      });
+    type("53.7, -6.7");
+    await screen.findByText(/This copy shows no zone at the location/);
+    expect(notice()).toContain("Nearest zone, 130 m away: New/proposed residential");
+    expect(notice()).not.toContain("Its objective"); // it only repeats the zone
+    expect(notice()).toContain("Meath: Navan Plan, 3 Nov 2021");
+    expect(notice()).toContain("That end date has passed, so a newer plan may apply.");
+    answer = () =>
+      Response.json({ ...SCREEN, county: "DONEGAL", zoning: { ...SCREEN.zoning, covered: false, zones: [] } });
+    type("54.95, -7.73");
+    expect(await screen.findByText(/holds no plan for County Donegal/)).toBeTruthy();
   });
 
   it("asks again with the chosen size, which may be in the URL", async () => {
