@@ -6,7 +6,7 @@ registers its source in ``dw.source``; the API reads that table. A source that i
 ``nightly`` runs only when named and is not registered, or /ready would call it stale.
 """
 
-from . import commencements, counties, monuments, planning, prices, protected, radon, settlements
+from . import commencements, counties, monuments, planning, prices, protected, radon, settlements, zoning
 from .base import Source
 
 SOURCES: dict[str, Source] = {
@@ -22,5 +22,6 @@ SOURCES: dict[str, Source] = {
         prices.SOURCE,
         monuments.SOURCE,
         radon.SOURCE,
+        zoning.SOURCE,
     )
 }
