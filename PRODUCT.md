@@ -81,9 +81,7 @@ predicts a planning outcome (no percentages, no "likely") and never values land.
   ridge, green (#0E4A2F) left and gold (#C99A2E) right, coded as SVG, with the wordmark "DwellWise" in
   mixed case in the green (owner's logo, 26 November 2026). Its colours belong to the logo only.
 - An honest, plain-English, evidence-first voice that states sources and gaps.
-- Nothing in the current visual look is binding: fonts, colours and layout are
-  open for the UI revisit (confirmed 26 November 2026). CLAUDE.md rule 10 is to
-  be rewritten from the new DESIGN.md.
+- The look is the one in `DESIGN.md` (clean and modern, two blues and gold; chosen by the owner 2 January 2027).
 
 ## Evidence on Hand
 

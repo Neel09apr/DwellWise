@@ -4,14 +4,14 @@ import { dayLabel } from "../text";
 
 const day = dayLabel;
 
-/** Brief section 03: SACs, SPAs and NHAs near the town boundary, nearest first (F5). */
+/** SACs, SPAs and NHAs near the town boundary, nearest first (F5). */
 export function ProtectedSites({ protected: p }: { protected: Brief["protected"] }) {
   const km = p.radius_m / 1000;
   const touching = p.sites.filter((s) => s.band === "touches").length;
   const near = p.sites.filter((s) => s.band === "1km").length;
 
   return (
-    <div className="section-body">
+    <>
       {p.sites.length === 0 ? (
         <p>No SAC, SPA or NHA lies within {km} km of the town boundary.</p>
       ) : (
@@ -33,7 +33,7 @@ export function ProtectedSites({ protected: p }: { protected: Brief["protected"]
         included. {p.captured_at && `Captured ${day(p.captured_at)}. `}
         {p.attribution}
       </p>
-    </div>
+    </>
   );
 }
 

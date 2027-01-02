@@ -79,6 +79,8 @@ BOTH = "Give a county or a settlement, not both."
     [
         ("/v1/stats/commencements", {"county": "kildare", "settlement": "3"}, 422, BOTH),
         ("/v1/prices", {"county": "kildare", "settlement": "3"}, 422, BOTH),
+        ("/v1/map/developments", {"county": "kildare", "settlement": "3"}, 422, BOTH),
+        ("/v1/map/developments", {"settlement": "9999"}, 404, "No settlement has the code 9999."),
         ("/v1/map/developments", {"county": "Atlantis"}, 404, "No county is called Atlantis."),
         ("/v1/stats/applications", {"county": "Atlantis"}, 404, "No county is called Atlantis."),
         ("/v1/prices", {"settlement": "9999"}, 404, "No settlement has the code 9999."),

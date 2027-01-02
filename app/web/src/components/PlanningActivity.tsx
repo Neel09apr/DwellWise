@@ -5,7 +5,8 @@ import type { ApplicationStats } from "../api/client";
 import { countySlug, dayLabel, titleCase } from "../text";
 import { nextSort, type SortState, sortRows } from "../sortText";
 import type { Resource } from "../useResource";
-import { decidedShare, monthLabel } from "./planningText";
+import { MonthBars } from "./MonthBars";
+import { monthLabel } from "./planningText";
 import { SortHeader, sortMessage } from "./SortHeader";
 import { Failure, Loading } from "./Status";
 import { TableRegion } from "./TableRegion";
@@ -30,9 +31,9 @@ type Props = {
 /** Planning applications for Ireland, or one county: figures, a monthly chart, and (for Ireland) each county. */
 export function PlanningActivity({ stats, national, residential, onResidential }: Props) {
   return (
-    <section aria-labelledby="activity" className="level activity">
-      <div className="activity-head">
-        <h2 id="activity" className="level-title">
+    <section aria-labelledby="activity">
+      <div className="panel-head">
+        <h2 id="activity">
           Planning applications, last 12 months
         </h2>
         <label className="toggle">
@@ -49,13 +50,11 @@ export function PlanningActivity({ stats, national, residential, onResidential }
 
 function Figures({ stats, national }: { stats: ApplicationStats; national: boolean }) {
   const { totals } = stats;
-  const share = decidedShare(totals.granted, totals.refused);
   return (
     <>
       <p className="headline">
         <span className="headline-number">{fmt.format(totals.total)}</span>
         {stats.residential ? " residential applications" : " applications"} received
-        {share !== null && <span className="muted"> · {share}% of decided ones granted</span>}
       </p>
       <dl className="facts">
         {FIGURES.map((f) => (
@@ -80,82 +79,37 @@ function Figures({ stats, national }: { stats: ApplicationStats; national: boole
   );
 }
 
-const W = 640;
-const H = 160;
-const GAP = 2;
-
+/** Applications received per month, with each month's decisions in the table. */
 function MonthChart({ months }: { months: ApplicationStats["months"] }) {
-  const max = Math.max(1, ...months.map((m) => m.total));
-  const current = new Date().toISOString().slice(0, 7);
-  const slot = W / months.length;
+  const bars = months.map((m) => ({
+    month: m.month,
+    value: m.total,
+    title: `${fmt.format(m.total)} received, ${fmt.format(m.granted)} granted`,
+  }));
   return (
-    <figure className="chart">
-      <svg viewBox={`0 0 ${W} ${H + 22}`} role="img" aria-label="Applications received per month">
-        <defs>
-          {/* The month still filling in is hatched: a mark, not a paler colour. */}
-          <pattern id="partial-month" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" strokeWidth="2" />
-          </pattern>
-        </defs>
-        <line x1="0" x2={W} y1={H} y2={H} className="chart-axis" />
-        {months.map((m, i) => {
-          const h = Math.max((m.total / max) * (H - 18), m.total ? 2 : 0);
-          const x = i * slot + GAP / 2;
-          return (
-            <g key={m.month} className={m.month === current ? "chart-bar chart-bar-partial" : "chart-bar"}>
-              <rect x={i * slot} y="0" width={slot} height={H} className="chart-hit">
-                <title>{`${monthLabel(m.month)}${m.month === current ? " so far" : ""}: ${fmt.format(m.total)} received, ${fmt.format(m.granted)} granted`}</title>
-              </rect>
-              <path d={bar(x, H, slot - GAP, h)} />
-              {(months.length - 1 - i) % 3 === 0 && ( // every third month, counted back from the latest
-                <text
-                  x={i === months.length - 1 ? W : i * slot + slot / 2}
-                  y={H + 16}
-                  textAnchor={i === months.length - 1 ? "end" : "middle"}
-                  className="chart-label"
-                >
-                  {monthLabel(m.month)}
-                </text>
-              )}
-            </g>
-          );
-        })}
-        <text x="0" y="10" className="chart-label">
-          {fmt.format(max)}
-        </text>
-      </svg>
-      <details className="chart-table">
-        <summary>Show as a table</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Month</th>
-              <th scope="col">Received</th>
-              <th scope="col">Granted</th>
-              <th scope="col">Refused</th>
+    <MonthBars label="Applications received per month" bars={bars}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Month</th>
+            <th scope="col">Received</th>
+            <th scope="col">Granted</th>
+            <th scope="col">Refused</th>
+          </tr>
+        </thead>
+        <tbody>
+          {months.map((m) => (
+            <tr key={m.month}>
+              <th scope="row">{monthLabel(m.month)}</th>
+              <td>{fmt.format(m.total)}</td>
+              <td>{fmt.format(m.granted)}</td>
+              <td>{fmt.format(m.refused)}</td>
             </tr>
-          </thead>
-          <tbody>
-            {months.map((m) => (
-              <tr key={m.month}>
-                <th scope="row">{monthLabel(m.month)}</th>
-                <td>{fmt.format(m.total)}</td>
-                <td>{fmt.format(m.granted)}</td>
-                <td>{fmt.format(m.refused)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
-    </figure>
+          ))}
+        </tbody>
+      </table>
+    </MonthBars>
   );
-}
-
-/** A bar with 4px rounded top corners, square at the baseline. */
-function bar(x: number, base: number, w: number, h: number): string {
-  if (h <= 0) return "";
-  const r = Math.min(4, w / 2, h);
-  return `M${x},${base}V${base - h + r}Q${x},${base - h} ${x + r},${base - h}H${x + w - r}Q${x + w},${base - h} ${x + w},${base - h + r}V${base}Z`;
 }
 
 const COUNTY_COLUMNS = [
@@ -174,7 +128,7 @@ function CountyTable({ counties }: { counties: ApplicationStats["counties"] }) {
   const rows =
     sort && column ? sortRows(counties, (c: CountyRow) => c[column.key], column.type, sort.direction) : counties;
   return (
-    <details className="chart-table">
+    <details className="more">
       <summary>Show each county</summary>
       <TableRegion label="Planning applications by county">
         <table className="counts">

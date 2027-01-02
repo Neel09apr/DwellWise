@@ -18,7 +18,7 @@ export function useSize(): [Size | null, (next: Size | null) => void] {
   return [asSize(params.get("size")), choose];
 }
 
-/** One button per size; the chosen one is a black plate (a mark, never a colour) and is announced as pressed. */
+/** One button per size; the chosen one is filled and is announced as pressed. */
 export function SizePicker({ size, onChoose }: { size: Size | null; onChoose: (s: Size | null) => void }) {
   const options = [{ value: null, label: "All residential" }, ...SIZES];
   return (

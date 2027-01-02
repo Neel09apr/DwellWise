@@ -350,6 +350,25 @@ def test_the_map_shows_schemes_of_five_homes_or_more_from_the_last_year(client):
     assert client.get("/v1/map/developments", params={"county": "Atlantis"}).status_code == 404
 
 
+def test_a_towns_map_has_its_own_schemes_even_across_a_county_border(client):
+    with psycopg.connect(URL, autocommit=True) as conn:
+        seed_commencements(conn)  # CN1 is in Athy, CN3 in open Kildare
+        conn.execute("update dw.commencement set commenced = current_date - 30")
+        conn.execute("update dw.commencement set county = 'MAYO' where notice_number = 'CN1'")
+        conn.execute("update dw.planning_application set units_stated = 12, received = current_date - 10")
+    athy = client.get("/v1/map/developments", params={"settlement": "1"}).json()
+    started = [f["properties"]["label"] for f in athy["features"] if f["properties"]["kind"] == "started"]
+    assert started == ["Athy Meadows"]
+    applied = [f["properties"] for f in athy["features"] if f["properties"]["kind"] == "applied"]
+    assert applied and {p["settlement"] for p in applied} == {"Athy"}
+    with psycopg.connect(URL, autocommit=True) as conn:
+        conn.execute("update dw.planning_application set units_stated = null")
+    # A council is named only where it has applications in the town.
+    for town, named in (("1", ["Test Council"]), ("4", [])):
+        body = client.get("/v1/map/developments", params={"settlement": town}).json()
+        assert [u["authority"] for u in body["sparse_units"]] == named
+
+
 def test_prices_follow_the_towns_routing_key_or_fall_back_to_the_county(client):
     with psycopg.connect(URL, autocommit=True) as conn:
         seed_commencements(conn)  # CN1 and CN2 are in Athy (settlement 1)

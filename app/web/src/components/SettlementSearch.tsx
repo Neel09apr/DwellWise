@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { api, type SettlementSummary } from "../api/client";
@@ -13,7 +13,9 @@ type State =
 
 const DEBOUNCE_MS = 250;
 
-export function SettlementSearch() {
+/** Town search. ``compact`` is the header's: its label is hidden and the results open over the page. */
+export function SettlementSearch({ compact = false }: { compact?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
 
@@ -40,9 +42,20 @@ export function SettlementSearch() {
     };
   }, [query]);
 
+  const onKeyDown = (event: KeyboardEvent) => {
+    const input = box.current?.querySelector("input");
+    if (event.key === "Escape") {
+      setQuery("");
+      input?.focus();
+    } else if (event.target === input && (event.key === "ArrowDown" || event.key === "Enter")) {
+      event.preventDefault();
+      box.current?.querySelector("a")?.focus(); // to the first result, never straight to its page
+    }
+  };
+
   return (
-    <div className="search" role="search">
-      <label htmlFor="town" className="search-label">
+    <div ref={box} className={compact ? "search search-compact" : "search"} role="search" onKeyDown={onKeyDown}>
+      <label htmlFor="town" className={compact ? "sr-only" : "search-label"}>
         Find a town or village
       </label>
       <input
@@ -50,10 +63,12 @@ export function SettlementSearch() {
         type="search"
         autoComplete="off"
         spellCheck={false}
-        placeholder="Castlebar, Athy, Kenmare…"
+        placeholder={compact ? "Find a town or village" : "Castlebar, Athy, Kenmare…"}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
+      {/* Keeping the press from moving focus keeps the header's results open until the click lands. */}
+      <div className={state.kind === "idle" ? "search-results" : "search-results open"} onMouseDown={(e) => e.preventDefault()}>
       <div aria-live="polite" className="search-status">
         {state.kind === "loading" && <span className="muted">Searching…</span>}
         {state.kind === "ready" && state.results.length === 0 && (
@@ -68,7 +83,7 @@ export function SettlementSearch() {
         <ul className="rows">
           {state.results.map((s) => (
             <li key={s.code}>
-              <Link to={`/settlements/${encodeURIComponent(s.code)}`} className="row">
+              <Link to={`/settlements/${encodeURIComponent(s.code)}`} className="row" onClick={() => setQuery("")}>
                 <span>{s.name}</span>
                 <span className="row-meta">{s.county ? titleCase(s.county) : ""}</span>
               </Link>
@@ -76,6 +91,7 @@ export function SettlementSearch() {
           ))}
         </ul>
       )}
+      </div>
     </div>
   );
 }

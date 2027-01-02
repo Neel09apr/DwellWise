@@ -29,3 +29,14 @@ export function byFirstLetter(items: SettlementSummary[]): [string, SettlementSu
 export function dayLabel(iso: string): string {
   return new Date(iso).toLocaleDateString("en-IE", { dateStyle: "medium" });
 }
+
+/** A page's sources, one line per wording: the same attribution is not repeated, only its capture dates differ. */
+export function mergedSources(sources: { attribution: string; captured_at: string }[]): [string, string][] {
+  const dates = new Map<string, string[]>();
+  for (const s of sources) {
+    const day = dayLabel(s.captured_at);
+    const seen = dates.get(s.attribution) ?? [];
+    dates.set(s.attribution, seen.includes(day) ? seen : [...seen, day]);
+  }
+  return [...dates].map(([attribution, days]) => [attribution, days.join(", ")]);
+}

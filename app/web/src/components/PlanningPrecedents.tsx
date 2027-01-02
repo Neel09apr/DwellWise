@@ -13,7 +13,7 @@ type Precedents = Brief["precedents"];
 type Props = { code: string; town: string; precedents: Precedents };
 
 /**
- * Brief section 02: residential planning applications in the town (F4), by scheme size (M17). The size lives in
+ * Residential planning applications in the town (F4), by scheme size (M17). The size lives in
  * the URL (?size=), so a brief can be shared or printed with it; the whole-town record comes with the brief.
  */
 export function PlanningPrecedents({ code, town, precedents }: Props) {
@@ -24,7 +24,7 @@ export function PlanningPrecedents({ code, town, precedents }: Props) {
   );
 
   return (
-    <div className="section-body">
+    <>
       <SizePicker size={size} onChoose={choose} />
       {!size ? (
         <Record p={precedents} size={null} town={town} />
@@ -35,7 +35,7 @@ export function PlanningPrecedents({ code, town, precedents }: Props) {
       ) : (
         sized.data && <Record p={sized.data} size={size} town={town} />
       )}
-    </div>
+    </>
   );
 }
 
@@ -46,7 +46,7 @@ function Record({ p, size, town }: { p: Precedents; size: Size | null; town: str
   return (
     <>
       {p.sparse_units?.map((u) => (
-        <p key={u.authority} className="size-caveat">
+        <p key={u.authority} className="caveat">
           {sparseLine(u.authority, u.share)}
         </p>
       ))}

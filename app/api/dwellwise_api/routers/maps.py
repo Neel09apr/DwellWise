@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends
 
 from .. import activity
 from ..db import get_conn
-from ..place import CountyOrIreland
+from ..place import AnyPlace
 from ..schemas import Developments, ErrorBody
 
 router = APIRouter(prefix="/v1/map", tags=["map"])
@@ -15,6 +15,6 @@ Conn = Annotated[object, Depends(get_conn)]
 
 
 @router.get("/developments", response_model=Developments, responses={404: {"model": ErrorBody}})
-def development_map(conn: Conn, place: CountyOrIreland) -> Developments:
+def development_map(conn: Conn, place: AnyPlace) -> Developments:
     """GeoJSON of schemes of five homes or more started or applied for in the last 12 months."""
     return activity.developments(conn, place)

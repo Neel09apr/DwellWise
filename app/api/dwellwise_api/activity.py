@@ -113,9 +113,9 @@ SPARSE_BELOW = 10  # percent of applications stating units, under which a counci
 
 
 def developments(conn, place: Place) -> Developments:
-    """Ireland or one county (``Place`` has resolved it). Nothing below ``NAMED_FROM`` homes."""
-    name = place.county
-    data = repo.development_points(conn, name, NAMED_FROM, DAYS, SPARSE_BELOW)
+    """Ireland, a county or a town (``Place`` has resolved it). Nothing below ``NAMED_FROM`` homes."""
+    name = place.asked_county  # a town is filtered by its own code: some cross a county border
+    data = repo.development_points(conn, name, place.settlement, NAMED_FROM, DAYS, SPARSE_BELOW)
     features = [
         DevelopmentFeature(
             geometry=PointGeometry(coordinates=[float(p["lng"]), float(p["lat"])]),

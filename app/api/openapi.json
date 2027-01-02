@@ -651,6 +651,25 @@
               "title": "County"
             },
             "description": "County name; none means Ireland"
+          },
+          {
+            "name": "settlement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{1,6}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "CSO settlement code",
+              "title": "Settlement"
+            },
+            "description": "CSO settlement code"
           }
         ],
         "responses": {

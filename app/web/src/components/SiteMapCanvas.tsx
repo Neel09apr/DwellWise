@@ -9,7 +9,7 @@ import { pickable, type Pin, pinLabel, ringAround, ringBounds, toPin } from "../
 setWorkerUrl(workerUrl);
 
 const IRELAND: [number, number, number, number] = [-10.7, 51.35, -5.9, 55.45];
-const INK = "#121212";
+const INK = "#17234f"; // --base in styles.css
 const CLOSE = 13; // about the zoom that shows the whole 1 km ring
 
 type Props = { pin: Pin | null; start: Pin | null; radius: number; onPick: (pin: Pin) => void };
@@ -103,7 +103,7 @@ export default function SiteMapCanvas({ pin, start, radius, onPick }: Props) {
       <div ref={box} className="map map-pick" role="region" aria-label="Map for marking a location" />
       <button
         type="button"
-        className="show-all"
+        className="text-button"
         onClick={() => {
           const at = map.current?.getCenter();
           if (at) onPick(toPin(at.lng, at.lat));

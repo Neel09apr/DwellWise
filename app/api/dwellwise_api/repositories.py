@@ -392,7 +392,9 @@ def site_screen(
         return cur.fetchone()
 
 
-def development_points(conn, county: str | None, min_homes: int, days: int, sparse_below: int) -> dict:
+def development_points(
+    conn, county: str | None, settlement: str | None, min_homes: int, days: int, sparse_below: int
+) -> dict:
     """Schemes of at least ``min_homes`` homes on a map, in one round trip.
 
     Started: commencement notices with a start date in the last ``days`` days (or
@@ -401,6 +403,8 @@ def development_points(conn, county: str | None, min_homes: int, days: int, spar
     units. Coordinates are WGS84, rounded to 4 decimals (about 10 m). Also the
     councils that state units on fewer than ``sparse_below`` percent of their
     applications: their schemes cannot be sized, so they are missing from the map.
+    For a settlement, those are the councils with applications in it, judged on all
+    their applications, not the town's few.
     """
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
@@ -414,6 +418,7 @@ def development_points(conn, county: str | None, min_homes: int, days: int, spar
                 where c.homes >= %(min_homes)s
                   and c.commenced between current_date - %(days)s and current_date + 60
                   and (%(county)s::text is null or c.county = %(county)s)
+                  and (%(settlement)s::text is null or c.settlement = %(settlement)s)
                 union all
                 select 'applied', null, a.authority, a.units_stated, a.received,
                        s.name, a.decision_class, a.application_number,
@@ -422,6 +427,7 @@ def development_points(conn, county: str | None, min_homes: int, days: int, spar
                 where a.units_stated >= %(min_homes)s
                   and a.received >= current_date - %(days)s
                   and (%(county)s::text is null or a.county = %(county)s)
+                  and (%(settlement)s::text is null or a.settlement = %(settlement)s)
             )
             select
                 (select coalesce(json_agg(json_build_object(
@@ -436,10 +442,19 @@ def development_points(conn, county: str | None, min_homes: int, days: int, spar
                     from dw.planning_application
                     where received >= current_date - %(days)s
                       and (%(county)s::text is null or county = %(county)s)
+                      and (%(settlement)s::text is null or authority in (
+                          select t.authority from dw.planning_application t
+                          where t.settlement = %(settlement)s))
                     group by authority) g
                  where share < %(sparse_below)s) as sparse_units
             """,
-            {"county": county, "min_homes": min_homes, "days": days, "sparse_below": sparse_below},
+            {
+                "county": county,
+                "settlement": settlement,
+                "min_homes": min_homes,
+                "days": days,
+                "sparse_below": sparse_below,
+            },
         )
         return cur.fetchone()
 

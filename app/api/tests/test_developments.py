@@ -29,6 +29,13 @@ def test_points_become_geojson_in_one_round_trip():
     assert body["sparse_units"] == [{"authority": "Cork County Council", "share": 0}]
 
 
+def test_a_town_is_asked_for_by_its_code_and_never_by_its_county():
+    conn = CountingConn({"points": [], "sparse_units": []})
+    body = developments(conn, Place(county="LOUTH", settlement="7", settlement_name="Drogheda"))
+    assert (conn.params["county"], conn.params["settlement"]) == (None, "7")
+    assert body.county is None
+
+
 def test_the_page_may_load_map_tiles_from_openfreemap_and_nowhere_else():
     csp = SECURITY_HEADERS["Content-Security-Policy"]
     assert "connect-src 'self' https://tiles.openfreemap.org;" in csp

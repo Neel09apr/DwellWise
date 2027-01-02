@@ -6,9 +6,10 @@ import { PlaceOverview } from "../components/PlaceOverview";
 import { TownsCompared } from "../components/TownsCompared";
 import { Failure, Loading } from "../components/Status";
 import { byFirstLetter, countyFromSlug, titleCase } from "../text";
+import { usePageTitle } from "../usePageTitle";
 import { useResource } from "../useResource";
 
-const RAIL = [
+const LINKS = [
   { id: "towns", label: "Towns compared" },
   { id: "activity", label: "Planning applications" },
   { id: "building", label: "Construction started" },
@@ -20,6 +21,7 @@ const RAIL = [
 export function CountyPage() {
   const { slug = "" } = useParams();
   const name = titleCase(countyFromSlug(slug));
+  usePageTitle(`County ${name}: planning record`);
   const settlements = useResource((signal) => api.countySettlements(countyFromSlug(slug), signal), slug);
 
   return (
@@ -30,14 +32,14 @@ export function CountyPage() {
         title={name}
         place={
           settlements.kind === "ready"
-            ? `County ${name} · ${settlements.data.length} town${settlements.data.length === 1 ? "" : "s"}`
+            ? `County ${name}, ${settlements.data.length} town${settlements.data.length === 1 ? "" : "s"}`
             : `County ${name}`
         }
-        rail={RAIL}
+        links={LINKS}
         lead={<TownsCompared county={countyFromSlug(slug)} />}
         after={
-          <section aria-labelledby="settlements" className="level deferred">
-            <h2 id="settlements" className="level-title">
+          <section aria-labelledby="settlements" className="deferred">
+            <h2 id="settlements">
               Towns A to Z
             </h2>
             {settlements.kind === "loading" && <Loading what="settlements" />}

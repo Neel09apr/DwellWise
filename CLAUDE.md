@@ -100,11 +100,12 @@ milestone per pull request:
    Evidence describes a town or a location the user marks (v3): its constraints
    and the record around it, never a verdict on it and never its value.
    "Residential" is not "housing".
-10. **Design.** The visual system is [`DESIGN.md`](DESIGN.md) (The Site Notice, recorded
-    from the built site); product truth for design work is [`PRODUCT.md`](PRODUCT.md).
-    Keep the hierarchy Ireland > county > settlement > brief with breadcrumbs; yellow
-    belongs to the board alone and state is a mark, never a hue. Change DESIGN.md in the
-    same pull request as any change to the look (rewritten in M15e, 27 Nov).
+10. **Design.** The visual system is [`DESIGN.md`](DESIGN.md) (recorded from the built site);
+    product truth for design work is [`PRODUCT.md`](PRODUCT.md). Keep the hierarchy
+    Ireland > county > settlement > brief with breadcrumbs; gold means "start here", one gold
+    button a screen, and state is a mark, never a hue. No share or rate of applications granted,
+    on any page. Change DESIGN.md in the same pull request as any change to the look (rewritten
+    in M21a, 2 January 2027).
 8. **Security defaults.** No long-lived cloud keys. Least privilege. Non-root
    containers. Every scanner suppression is scoped and gives its reason.
 9. **Tests that can fail.** A new check is mutation-tested before it is trusted.
@@ -180,7 +181,8 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | v3 M18b: radon on `/sites`: the EPA's statement for the location's area, and higher risk within 1 km | Merged (PR #140); live 26 Dec, checked in Navan |
 | 3. Data: a nightly run keeps a source's rows when its data, the pipeline's code and the sources it reads are unchanged | Merged (PR #141); 59 of 63 nightly loads skipped, 27 Dec to 2 Jan |
 | v3 M18b: generalised zoning (`dw.zoning`, `dw.zoning_area`), table and source, loaded by hand, not nightly | Merged (PR #147); loaded 2 Jan (86,183 areas, 41 MB; the database at 429 of 500 MB) |
-| v3 M18b: zoning on `/sites`: the zones on the location or the nearest within 1 km, their plan and whether it has ended, and why there may be none | In review |
+| v3 M18b: zoning on `/sites`: the zones on the location or the nearest within 1 km, their plan and whether it has ended, and why there may be none | Merged (PR #148); live 2 Jan, checked in Navan, Naas and Letterkenny |
+| M21a: a new look (docs/redesign-proposal.md): colours, type, header with town search, section links, footer, page titles, and the town brief in two columns with charts and a map (`?settlement=` on the map endpoint); the share granted removed from Ireland and counties | In review |
 
 
 ## Next
@@ -194,6 +196,8 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 5. v3 (DESIGN.md §17), in order: M16 fuller answers, M17 scheme size and comparable
    decisions, M18 location screening, M19 permit costs, M20 assistant for sites.
    Check each source's licence and each AI provider's current terms before building on it.
+6. M21, the new look (DESIGN.md §18), in order: M21b Ireland and county layouts, M21c location and
+   cost layouts, M21d print and the final accessibility check.
 
 ## Verify a change
 

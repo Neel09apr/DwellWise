@@ -1,173 +1,137 @@
 ---
 name: DwellWise
-description: The public planning record for every Irish town, posted the way the law posts a planning notice.
+description: The public planning record for every Irish town, in a clean, modern reading page.
 colors:
-  ground: "#e2e3df"
-  notice: "#ffffff"
-  board: "#f2cf1d"
-  board-ink: "#121212"
-  board-muted: "#3a3300"
-  ink: "#121212"
-  prose: "#2c2d2e"
-  muted: "#55595d"
-  rule: "#cdd0d2"
-  wash: "#f6f2d2"
+  base: "#17234f"
+  tint: "#eef1f9"
+  contrast: "#ffc53d"
+  panel: "#ffffff"
+  muted: "#586180"
+  rule: "#dadce3"
+  on-base: "#cfd3e0"
   failure: "#9c1c12"
-  tie: "#2d2f31"
   brand-green: "#0e4a2f"
-  brand-gold: "#c99a2e"
 typography:
-  board-title:
+  title:
     fontFamily: "Archivo Variable, Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(2.6rem, 1.5rem + 5.5vw, 5.75rem)"
-    fontWeight: 800
-    lineHeight: 0.92
-    letterSpacing: "-0.02em"
-  notice-heading:
+    fontSize: "clamp(2.5rem, 1.9rem + 2.5vw, 4rem)"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.025em"
+  heading:
     fontFamily: "Archivo Variable, Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(1.5rem, 1rem + 1.5vw, 2.1rem)"
-    fontWeight: 800
-    lineHeight: 1.02
-    letterSpacing: "-0.01em"
-  board-line:
-    fontFamily: "Archivo Variable, Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(1.05rem, 0.9rem + 0.5vw, 1.25rem)"
-    fontWeight: 500
-    lineHeight: 1.35
+    fontSize: "clamp(1.5rem, 1.35rem + 0.7vw, 2rem)"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "-0.015em"
   body:
     fontFamily: "Archivo Variable, Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "16px"
+    fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.6
-  label:
+    lineHeight: 1.5
+  small:
     fontFamily: "Archivo Variable, Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "0.8rem"
-    fontWeight: 600
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
 rounded:
-  control: "2px"
+  all: "4px"
 spacing:
-  notice-gap: "1.5rem"
-  notice-pad: "clamp(1.5rem, 3.5vw, 2.5rem)"
-  board-pad: "clamp(2.25rem, 5vw, 3.5rem)"
-  page: "72rem"
-  measure: "46rem"
+  half: "4px"
+  s1: "8px"
+  s2: "16px"
+  s3: "24px"
+  s4: "32px"
+  s5: "48px"
+  s6: "64px"
 components:
-  board:
-    backgroundColor: "{colors.board}"
-    textColor: "{colors.board-ink}"
-    padding: "{spacing.board-pad}"
-  notice:
-    backgroundColor: "{colors.notice}"
-    textColor: "{colors.ink}"
-    padding: "{spacing.notice-pad}"
   button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.notice}"
-    rounded: "{rounded.control}"
-    padding: "0.75rem 1.5rem"
-  input:
-    backgroundColor: "{colors.notice}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    height: "44px"
+    backgroundColor: "{colors.contrast}"
+    textColor: "{colors.base}"
+    rounded: "{rounded.all}"
+    height: "48px"
+  button:
+    textColor: "{colors.base}"
+    rounded: "{rounded.all}"
+    height: "48px"
+  fact-band:
+    backgroundColor: "{colors.base}"
+    textColor: "{colors.panel}"
+    rounded: "{rounded.all}"
+  panel:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.base}"
+    rounded: "{rounded.all}"
+    padding: "{spacing.s4}"
 ---
 
 # DwellWise design
 
-Recorded on 27 November 2026 from the built site (M15b to M15e), not from intentions. Product truth is in
-[`PRODUCT.md`](PRODUCT.md); the system design (architecture, data, milestones) is in
-[`docs/DESIGN.md`](docs/DESIGN.md). The tokens live in `app/web/src/styles.css`.
+Recorded on 2 January 2027 from the built site (M21a). It replaces The Site Notice (M15). Product truth is in
+[`PRODUCT.md`](PRODUCT.md); the system design is in [`docs/DESIGN.md`](docs/DESIGN.md); the audit and the plan for
+the pages still to be laid out are in [`docs/redesign-proposal.md`](docs/redesign-proposal.md). The tokens live in
+`app/web/src/styles.css`.
 
 ## Overview
 
-**The Site Notice.** Every place (Ireland, a county, a town) and the cost estimate opens on one
-statutory-yellow board: the place in very large heavy condensed capitals, a place line, the record written as
-the notice's prescribed lines, and the "describes places, never a particular site, not planning advice" line.
-The evidence follows on white notices pinned in order to a grey hoarding. The reader reads the record in the
-notice's own words, then each notice with its source and date at its foot. Light only: the scene is a desk in
-daylight, and briefs get printed.
+A clean, modern reading page with no theme borrowed from an object. Each page opens with a summary: where you are,
+what you can do next, and a dark band of up to four facts, each a link to its evidence. The evidence follows in
+white panels on a pale blue ground. Light only: the scene is a desk in daylight, and briefs get printed.
 
-## Colors
+## Colours
 
-Restrained. Grey ground, white notices, ink text and marks. **Yellow belongs to the board alone**: no figure,
-state, alert or control is ever yellow or red, so nothing reads as a warning. Links are ink, underlined (1px,
-2px on hover); there is no blue. Text on the board that is quieter than ink uses `board-muted`, tinted from the
-yellow, never grey. The logo's green and gold appear only in the logo and wordmark. `failure` is for error
-text only.
+Two matching blues and one contrast. Dark blue is text, the fact band, chart marks, selected states and the footer;
+pale blue is the ground and row hover. **Gold means "start here"**: one gold button a screen, the focus halo, and
+the latest point on a line chart. Gold is never text on white. No colour marks good, bad or urgent, because that
+would read as a planning verdict: state is a mark (hatch, outline, weight, underline), always with words. Exceptions
+are the logo's own green and gold, and `failure` for error text. Under text: dark blue is 15.1:1 on white and 13.4:1
+on the pale blue, muted is 5.4:1 on the pale blue, and dark blue is 9.6:1 on gold.
 
 ## Typography
 
-One face, Archivo (variable, OFL), self-hosted from `@fontsource-variable/archivo`; nothing loads from a third
-party. Two registers: heavy (800) condensed capitals (`font-stretch` 72 to 85%) for the board title and notice
-headings, and plain weights for everything else. Fixed sizes come from a short scale, 0.8, 0.9, 1 and 1.25rem;
-only display type (the board title, notice headings, headline figures) uses larger or fluid sizes. Fluid sizes mix rem
-and vw in their middle term (for example `1.5rem + 5.5vw`) and keep their maximum under 2.5 times their
-minimum, so headings still grow when a reader zooms in (vw alone does not grow with browser zoom). Figures are
-tabular everywhere. Labels on data (table heads, fact names) are sentence case at 0.8rem, weight 600, muted, with
-normal tracking; capitals belong to the board and notice headings only. There are no eyebrow labels above
-headings and no section numbers.
+One face, Archivo (variable, OFL), self-hosted at normal width; nothing loads from a third party. Four sizes: title,
+heading, body, small. Title and heading mix rem and vw, so they still grow with browser zoom. Weights are 400, 600
+and 700. Sentence case everywhere, tabular figures, no eyebrow labels and no section numbers. A subheading is body
+at 600, not a fifth size. A caveat that changes what a figure means is body; provenance is small.
+
+Chart labels are drawn inside a scaling image, so their sizes step with the screen to stay near the small size.
 
 ## Layout
 
-Spacing sits on a 4px grid (0.25rem steps; a 2px nudge only inside small controls). Pages are 72rem wide;
-prose keeps a 46rem measure. Under the board, a column of notices 1.5rem apart; on
-screens 64rem or wider a sticky side list of the notices sits to its left (plain links). The notices column is
-`minmax(0, 1fr)` so a wide table never stretches it: wide tables scroll inside a named, focusable region with a
-sticky first column. Sections far below the fold use `content-visibility: auto` with a size placeholder.
+Space is in steps of 8px (8, 16, 24, 32, 48, 64); 4px only inside small controls. Content is 1216px wide with 32px
+margins (16px under 640px). Breakpoints: 640, 1024 and 1280px, and 480px for the smallest phones.
 
-Wide pages use their width through container queries, not media queries. When the page container (`.with-rail`)
-is 66rem or wider, short notices (`.notice-half`) pair up two to a row at equal height, and long ones span both
-columns; a short notice with no short neighbour spans the row again. Pairs follow reading order (no
-`grid-auto-flow: dense`), so the brief runs constraints (wastewater, protected sites), then activity (planning
-precedents, construction started), then the market (sale prices) beside the question box. When the board is 50rem
-or wider its prescribed lines go two by two. On phones everything is one column, the board's lines stay one per
-row and its border insets to 12px. Long lists show their first five rows and the rest behind "Show all".
+- **Town brief:** a main column of 8 (planning decisions, construction, sale prices, questions) and a side column of
+  4 (map, protected sites, wastewater, sources). One column below 1024px, main first.
+- **Ireland, county, location, cost:** one column of panels, short ones paired, until their own layouts are built.
 
-## Elevation & Depth
+Running text keeps to 640px. A panel never sits inside another.
 
-One elevation, for physical objects only: the board and every notice carry `0 1px 1px` plus a soft
-`0 6px 18px -6px` lift, as paper pinned to a hoarding. Nothing else casts a shadow. No borders around notices;
-a notice's heading carries a 3px ink rule beneath it.
+## Depth
 
-## Shapes
-
-Boards and notices are square-cornered. Each is held by four cable-tie points (2.5px dots, inset 9px) at its
-corners; the board adds the statutory notice's printed 2px ink border, inset 20px. Controls take a 2px radius.
+Ground, then panels with no shadow, then the sticky header and section links with a 1px rule, then temporary things
+(search results, the phone menu). Only temporary things cast a shadow, so a shadow means "this is on top, and you can
+close it".
 
 ## Components
 
-- **Board** (`Board.tsx`): title, place line, prescribed lines (a ruled list; each line is the figure in heavy
-  type inline in a full statement, its detail in brackets, linking to its notice), foot line. `disclaimer={false}`
-  on boards about the user's own figures or location (the cost estimate, screening), which carry their own foot line.
-- **Notice**: any `section` in a `.notices` column. Heading in heavy capitals with the 3px rule; an "about" line
-  in muted text; its source and capture date at its foot.
-- **Controls**: inputs, selects, the search and question boxes are ruled boxes (1.5px ink) on white; buttons are
-  black plates in heavy capitals with a 3px yellow ring on hover. Focus is a 3px ink outline with a yellow halo.
-- **Side list** (`PageRail.tsx`): marks the notice in view in bold with a 2px underline (never colour alone) and
-  `aria-current`; natively with `scroll-target-group` where supported, otherwise an IntersectionObserver on the
-  line across the middle of the screen.
-- **Pin map** (`SiteMapCanvas.tsx`, M18c): the pale base map with one ink pin and a dashed ink ring at 1 km (a mark,
-  never a filled or coloured area). Everything a click or drag does is also a button or a text box under the map.
-- **Size buttons** (`SizePicker.tsx`, M17b): a row of ruled boxes in heavy capitals above a notice's
-  counts; the chosen one is the black plate (an inversion, never a hue) with `aria-pressed`, and hover rings it
-  yellow like any button. The choice lives in the URL. A caveat that changes how to read the counts (a council
-  that rarely states homes) is a ruled statement in ink, before the counts.
-- **Sortable tables** (`SortHeader.tsx`, `sortText.ts`): a button inside each column heading, `aria-sort` on the
-  sorted heading only, small up and down marks, numbers compared as numbers and text by locale ignoring case; one
-  visually hidden status line says what was sorted. The first press sorts ascending, a repeat flips it. A table
-  that shows its first five rows sorts all of them, then shows the first five.
-- **Charts**: bars in ink; the month still filling in is hatched (a mark), never paler. Every chart has a table
-  behind "Show as a table".
-- **Logo**: two hollow half-roof bands, green left and gold right, meeting at the ridge (coded SVG,
-  `app/web/public/mark-small.svg`), with the wordmark "DwellWise" in mixed case in the green.
+- **Header:** logo, three links and town search, 64px and sticky. Towns stays marked on county and brief pages. Below
+  1024px the links move into a Menu popover. Ireland's page has its own search instead.
+- **Section links:** a row under the summary that stays on screen and marks the section being read. Side by side
+  sections are settled by which started last, or by the link just followed. Neither row sticks on a short or heavily
+  zoomed screen.
+- **Fact band:** the same facts in the same places on every town. A fact that is loading, failed or unpublished says
+  so; it never disappears or shows a zero.
+- **Buttons:** 48px; gold for the page's main action, outlined for the rest. Size buttons are 32px, filled when chosen.
+- **Tables:** small text, 1px rules, first column kept in view when a table scrolls sideways.
+- **Charts:** bars by month with the unfinished month hatched; a price line on a scale from zero that breaks where the
+  CSO publishes nothing. Each has its figures in a table beneath.
+- **Maps:** load only when they are a screen away.
+- **Footer:** the dark band, with links, the non-statutory statement and the boundary attribution on every page.
 
-## Do's and Don'ts
+## Do and don't
 
-- Do keep yellow on the board only, and state as a mark (hatch, dash, rule), never a hue.
-- Do write the record as statements a notice would print, with the figure inline.
-- Do put each notice's source and capture date at its foot.
-- Don't use a big-number, small-label stat grid; it reads as a dashboard, not a notice.
-- Don't add eyebrow labels, section numbers, card grids, gradients or extra shadows.
-- Don't use typed characters (›, →, •) as icons; a row that is a link needs no arrow.
-- Don't load fonts or styles from a third party (the CSP forbids it).
-- Don't add dark mode without a design for content on a dark ground; the notices stay white either way.
+- Do keep the order Ireland, county, settlement, brief, with breadcrumbs.
+- Do keep a source and capture date with the evidence.
+- Don't show a share or rate of applications granted, anywhere.
+- Don't add a second gold button to a screen, or a colour for a state.

@@ -24,3 +24,5 @@ __pycache__/
 # Design tool scratch (decision page logs, review screenshots)
 .impeccable/questions/
 .impeccable/review/
+.impeccable/mocks/
+.impeccable/samples/

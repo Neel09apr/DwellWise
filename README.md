@@ -17,7 +17,7 @@ delivery, a data pipeline that refuses bad data, service-level objectives with
 an error budget, and honest write-ups of what went wrong. Everything runs on
 free tiers for $0 a month.
 
-![A settlement brief: planning precedents for Navan](docs/img/brief.jpg)
+![A town brief: key facts and planning decisions for Navan](docs/img/brief.jpg)
 
 ## What it demonstrates
 

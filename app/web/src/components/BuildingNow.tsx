@@ -1,6 +1,8 @@
 import type { CommencementStats } from "../api/client";
 import { dayLabel, titleCase } from "../text";
 import type { Resource } from "../useResource";
+import { MonthBars } from "./MonthBars";
+import { monthLabel } from "./planningText";
 import { Failure, Loading } from "./Status";
 import { TableRegion } from "./TableRegion";
 
@@ -8,30 +10,23 @@ const FIRST = 5; // schemes shown before "Show all"
 
 const fmt = new Intl.NumberFormat("en-IE");
 
-/** Homes whose construction has started, from commencement notices: Ireland, a county or a town. */
-export function BuildingSection({ stats, settlement }: { stats: Resource<CommencementStats>; settlement?: string }) {
-  const Heading = settlement ? "h3" : "h2";
+/** Homes whose construction has started, from commencement notices: Ireland or a county. */
+export function BuildingSection({ stats }: { stats: Resource<CommencementStats> }) {
   return (
-    <section aria-labelledby="building" className={settlement ? "building" : "level"}>
-      <Heading id="building" className="level-title">
-        Construction started, last 12 months
-      </Heading>
+    <section aria-labelledby="building">
+      <h2 id="building">Construction started, last 12 months</h2>
       {stats.kind === "loading" && <Loading what="construction starts" />}
       {stats.kind === "error" && <Failure message={stats.message} />}
-      {stats.kind === "ready" && <Figures stats={stats.data} inTown={Boolean(settlement)} />}
+      {stats.kind === "ready" && <Figures stats={stats.data} inTown={false} />}
     </section>
   );
 }
 
-/** A town's construction starts as the body of its own notice on the brief (the notice supplies the heading). */
+/** A town's construction starts as the body of its own section on the brief (the page supplies the heading). */
 export function BuildingBody({ stats }: { stats: Resource<CommencementStats> }) {
   if (stats.kind === "loading") return <Loading what="construction starts" />;
   if (stats.kind === "error") return <Failure message={stats.message} />;
-  return (
-    <div className="section-body">
-      <Figures stats={stats.data} inTown />
-    </div>
-  );
+  return <Figures stats={stats.data} inTown />;
 }
 
 function Figures({ stats, inTown }: { stats: CommencementStats; inTown: boolean }) {
@@ -58,13 +53,40 @@ function Figures({ stats, inTown }: { stats: CommencementStats; inTown: boolean 
           </div>
         )}
       </dl>
+      <MonthBars
+        label="Homes started per month"
+        bars={stats.months.map((m) => ({
+          month: m.month,
+          value: m.homes,
+          title: `${fmt.format(m.homes)} homes started, ${fmt.format(m.notices)} notices`,
+        }))}
+      >
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Homes</th>
+              <th scope="col">Notices</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stats.months.map((m) => (
+              <tr key={m.month}>
+                <th scope="row">{monthLabel(m.month)}</th>
+                <td>{fmt.format(m.homes)}</td>
+                <td>{fmt.format(m.notices)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </MonthBars>
       {stats.recent_schemes.length > 0 && (
         <TableRegion label="Newest schemes of five homes or more">
           <SchemeTable schemes={stats.recent_schemes.slice(0, FIRST)} inTown={inTown} caption />
         </TableRegion>
       )}
       {stats.recent_schemes.length > FIRST && (
-        <details className="chart-table">
+        <details className="more">
           <summary>Show all {stats.recent_schemes.length} schemes</summary>
           <TableRegion label="Older schemes of five homes or more">
             <SchemeTable schemes={stats.recent_schemes.slice(FIRST)} inTown={inTown} />
@@ -87,7 +109,7 @@ function SchemeTable({
 }) {
   return (
     <table className="counts">
-      {caption && <caption className="level-title">Newest schemes of five homes or more</caption>}
+      {caption && <caption className="subheading">Newest schemes of five homes or more</caption>}
       <thead>
         <tr>
           <th scope="col" className="wording">
@@ -127,8 +149,8 @@ function Note({ stats }: { stats: CommencementStats }) {
   return (
     <p className="note">
       A commencement notice is filed with the council before building starts, so some start dates are a few weeks ahead.
-      Homes are counted by start date; a scheme built in phases files one notice per phase. Schemes of fewer than five
-      homes are counted but never listed.{" "}
+      Homes are counted by start date; the current month, hatched, is still filling in. A scheme built in phases files one
+      notice per phase. Schemes of fewer than five homes are counted but never listed.{" "}
       {stats.newest_submitted && `Notices received up to ${dayLabel(stats.newest_submitted)}. `}
       {stats.captured_at && `Captured ${dayLabel(stats.captured_at)}. `}
       {stats.attribution}

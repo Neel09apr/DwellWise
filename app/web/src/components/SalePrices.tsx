@@ -2,6 +2,7 @@ import type { Prices } from "../api/client";
 import { dayLabel } from "../text";
 import type { Resource } from "../useResource";
 import { monthLabel } from "./planningText";
+import { PriceLine } from "./PriceLine";
 import { areaTitle, price } from "./priceText";
 import { Failure, Loading } from "./Status";
 
@@ -9,18 +10,14 @@ const fmt = new Intl.NumberFormat("en-IE");
 
 /** What homes sold for around a town (CSO), from data the brief fetched. Area figures, never a site's value. */
 export function TownPrices({ data }: { data: Resource<Prices> }) {
-  return (
-    <div className="section-body">
-      <Body data={data} />
-    </div>
-  );
+  return <Body data={data} />;
 }
 
 /** Sale prices for Ireland or a county, from data the overview fetched. */
 export function PriceSection({ data }: { data: Resource<Prices> }) {
   return (
-    <section aria-labelledby="prices-title" className="level deferred">
-      <h2 id="prices-title" className="level-title">
+    <section aria-labelledby="prices-title" className="deferred">
+      <h2 id="prices-title">
         Sale prices of homes
       </h2>
       <Body data={data} />
@@ -61,8 +58,9 @@ function Body({ data }: { data: Resource<Prices> }) {
               <dd>{fmt.format(area.sales_12_months)}</dd>
             </div>
           </dl>
-          <details className="chart-table">
-            <summary>Show months</summary>
+          <PriceLine months={area.months} area={areaTitle(area)} />
+          <details className="more">
+            <summary>Show as a table</summary>
             <table className="counts">
               <thead>
                 <tr>

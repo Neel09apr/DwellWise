@@ -46,8 +46,8 @@ export function AskBox({ place, settlement }: { place: string; settlement?: stri
   };
 
   return (
-    <section aria-labelledby="ask-title" className="level ask notice-half">
-      <h2 id="ask-title" className="level-title">
+    <section aria-labelledby="ask-title" className="ask half">
+      <h2 id="ask-title">
         Ask about {place}
       </h2>
       {exchanges.map((e, i) => (
@@ -74,12 +74,12 @@ export function AskBox({ place, settlement }: { place: string; settlement?: stri
           }
           onChange={(e) => setQuestion(e.target.value)}
         />
-        <button type="submit" className="cost-submit" disabled={state.kind === "asking"}>
+        <button type="submit" className="button" disabled={state.kind === "asking"}>
           {state.kind === "asking" ? "Checking the data…" : "Ask"}
         </button>
       </form>
       {exchanges.length > 0 && (
-        <button type="button" className="ask-restart" onClick={restart}>
+        <button type="button" className="text-button" onClick={restart}>
           Start again
         </button>
       )}
@@ -106,7 +106,7 @@ function Reply({ answer }: { answer: Answer }) {
       {(answer.shortlists ?? []).map((s, i) => (
         <ShortlistTable key={i} shortlist={s} />
       ))}
-      {answer.grounded && sources ? <p className="row-meta">Checked against: {sources}.</p> : null}
+      {answer.grounded && sources ? <p className="note">Checked against: {sources}.</p> : null}
     </div>
   );
 }

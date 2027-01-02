@@ -115,7 +115,7 @@ export function saveDraft(storage: Pick<Storage, "setItem"> | undefined, form: C
 
 const area = new Intl.NumberFormat("en-IE", { maximumFractionDigits: 1 });
 
-/** The board's lines once an estimate exists: the user's own sums, each pointing at the estimate notice. */
+/** The facts once an estimate exists: the user's own sums, each pointing at the estimate. */
 export function estimateFigures(costs: Costs): Figure[] {
   const homes = costs.homes === 1 ? "1 home" : `${costs.homes} homes`;
   return [

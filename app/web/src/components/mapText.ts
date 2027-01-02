@@ -33,3 +33,10 @@ export function sparseUnitsNote(councils: { authority: string; share: number }[]
   const list = named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : named[0];
   return `Applications from ${list} rarely or never state a number of homes, so they cannot appear on the map; their construction starts still do.`;
 }
+
+/** A box around a town that holds about its whole area: [west, south, east, north]. */
+export function townBounds(lng: number, lat: number, areaKm2: number): [number, number, number, number] {
+  const half = (Math.sqrt(areaKm2) * 1.5) / 2 / 111; // degrees of latitude; 1.5: towns are longer than square
+  const wide = half / Math.cos((lat * Math.PI) / 180);
+  return [lng - wide, lat - half, lng + wide, lat + half];
+}
