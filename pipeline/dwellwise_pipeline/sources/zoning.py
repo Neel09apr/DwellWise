@@ -52,7 +52,7 @@ SOURCE = Source(
         LAYER,
         fields=("OBJECTID", *REQUIRED, "ZONE_DESC", "ZONE_LINK"),
         order_by="OBJECTID",
-        where="Shape__Area > 0",  # a few records are published without a shape
+        where="Shape__Area >= 1",  # m2: some 500 are slivers or nothing, left by digitising
         max_offset=MAX_OFFSET,
         keyset=True,
     ),
