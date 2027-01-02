@@ -17,9 +17,9 @@ export function TownsCompared({ county }: { county: string }) {
   const [sort, setSort] = useState<string>("started");
   const list = useResource((s) => api.shortlist(county, sort, s), `${county}:${sort}`);
   return (
-    <section aria-labelledby="towns" className="level">
-      <div className="activity-head">
-        <h2 id="towns" className="level-title">
+    <section aria-labelledby="towns">
+      <div className="panel-head">
+        <h2 id="towns">
           Towns compared
         </h2>
         <label className="toggle">

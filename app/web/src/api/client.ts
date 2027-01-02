@@ -150,9 +150,17 @@ export const api = {
         size,
       }),
     }),
-  developments: (county: string | undefined, signal?: AbortSignal) =>
-    get<Developments>(
-      `/v1/map/developments${county ? `?${new URLSearchParams({ county })}` : ""}`,
+  developments: (
+    { county, settlement }: { county?: string; settlement?: string },
+    signal?: AbortSignal,
+  ) => {
+    const params = new URLSearchParams();
+    if (county) params.set("county", county);
+    if (settlement) params.set("settlement", settlement);
+    const query = params.toString();
+    return get<Developments>(
+      `/v1/map/developments${query ? `?${query}` : ""}`,
       signal,
-    ),
+    );
+  },
 };

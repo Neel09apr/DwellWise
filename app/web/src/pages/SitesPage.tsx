@@ -3,14 +3,14 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { api, type Screen } from "../api/client";
 import { ApplicationTable, DecisionFacts } from "../components/ApplicationTable";
-import { Board } from "../components/Board";
 import { Breadcrumbs } from "../components/Breadcrumbs";
-import { PageRail } from "../components/PageRail";
 import { type Size, sizePhrase, sparseLine } from "../components/planningText";
 import { SitesTable } from "../components/ProtectedSites";
 import { distanceLabel } from "../components/protectedText";
 import { SizePicker, useSize } from "../components/SizePicker";
 import { Failure, Loading } from "../components/Status";
+import { SectionLinks } from "../components/SectionLinks";
+import { Summary } from "../components/Summary";
 import {
   layerLabel,
   noZoneLine,
@@ -25,6 +25,7 @@ import {
   whereLine,
 } from "../siteText";
 import { dayLabel } from "../text";
+import { usePageTitle } from "../usePageTitle";
 import { useResource } from "../useResource";
 
 const MapCanvas = lazy(() => import("../components/SiteMapCanvas"));
@@ -46,6 +47,7 @@ const FOUND = [
  * the URL, in browser storage or in a link. The town it starts from and the scheme size may be in the URL.
  */
 export function SitesPage() {
+  usePageTitle("Screen a location");
   const [params] = useSearchParams();
   const code = params.get("settlement");
   const [size, chooseSize] = useSize();
@@ -75,20 +77,18 @@ export function SitesPage() {
           { label: "Screen a location" },
         ]}
       />
-      <Board
+      <Summary
         title="Screen a location"
         place="What does the public record say around the land you have in mind?"
-        figures={[]}
         foot="Compiled from public records within 1 km of the location you mark. Never a verdict on it or its value, and not planning advice."
-        disclaimer={false}
       />
 
-      <div className="with-rail">
-        <PageRail links={[{ id: "location", label: "Mark the location" }, ...(screen ? FOUND : [])]} />
-        <div className="notices">
-          <section id="location" className="notice" aria-labelledby="location-title">
+      {screen && <SectionLinks links={[{ id: "location", label: "Mark the location" }, ...FOUND]} />}
+      <div className="panels-box">
+        <div className="panels">
+          <section id="location" aria-labelledby="location-title">
             <h2 id="location-title">Mark the location</h2>
-            <p className="notice-about">
+            <p className="about">
               Click the map to place a pin and drag it to adjust, or type its coordinates. The dashed ring is 1 km.
             </p>
             {town.kind === "loading" ? (
@@ -156,7 +156,7 @@ function Coordinates({ onPlace }: { onPlace: (text: string) => void }) {
           onChange={(e) => setText(e.target.value)}
         />
       </label>
-      <button type="submit" className="cost-submit">
+      <button type="submit" className="button primary">
         Place the pin
       </button>
     </form>
@@ -169,9 +169,9 @@ function Found({ screen, size }: { screen: Screen; size: Size | null }) {
   const what = size ? `applications for ${sizePhrase(size)}` : "residential applications";
   return (
     <>
-      <section id="questions" className="notice" aria-labelledby="questions-title">
+      <section id="questions" aria-labelledby="questions-title">
         <h2 id="questions-title">Questions for the council</h2>
-        <p className="notice-about">
+        <p className="about">
           Raised by the records below and the number of homes, to take to the pre-planning (section 247) meeting.
         </p>
         {questions.length === 0 ? (
@@ -200,9 +200,9 @@ function Found({ screen, size }: { screen: Screen; size: Size | null }) {
 
       <ZoningNotice screen={screen} />
 
-      <section id="protected" className="notice notice-half" aria-labelledby="protected-title">
+      <section id="protected" className="half" aria-labelledby="protected-title">
         <h2 id="protected-title">Protected sites</h2>
-        <p className="notice-about">SAC, SPA and NHA sites within 1 km of the location.</p>
+        <p className="about">SAC, SPA and NHA sites within 1 km of the location.</p>
         {sites.sites.length === 0 ? (
           <p>No SAC, SPA or NHA lies within 1 km of the location.</p>
         ) : (
@@ -219,9 +219,9 @@ function Found({ screen, size }: { screen: Screen; size: Size | null }) {
 
       <RadonNotice radon={screen.radon} />
 
-      <section id="missing" className="notice notice-half" aria-labelledby="missing-title">
+      <section id="missing" className="half" aria-labelledby="missing-title">
         <h2 id="missing-title">Not screened</h2>
-        <p className="notice-about">
+        <p className="about">
           What this page cannot tell you about the location. Silence here is not a clear result.
         </p>
         <ul className="sources">
@@ -243,14 +243,14 @@ function Found({ screen, size }: { screen: Screen; size: Size | null }) {
         </ul>
       </section>
 
-      <section id="applications" className="notice" aria-labelledby="applications-title">
+      <section id="applications" aria-labelledby="applications-title">
         <h2 id="applications-title">Planning applications</h2>
-        <p className="notice-about">
+        <p className="about">
           Council decisions on {what} within 1 km, received since {since}. They describe the record around the location
           and do not predict a decision.
         </p>
         {apps.sparse_units?.map((u) => (
-          <p key={u.authority} className="size-caveat">
+          <p key={u.authority} className="caveat">
             {sparseLine(u.authority, u.share)}
           </p>
         ))}
@@ -282,10 +282,10 @@ function Found({ screen, size }: { screen: Screen; size: Size | null }) {
 function MonumentsNotice({ screen: { monuments, county } }: { screen: Screen }) {
   const unplaced = unplacedLine(monuments.unplaced, county);
   return (
-    <section id="monuments" className="notice notice-half" aria-labelledby="monuments-title">
+    <section id="monuments" className="half" aria-labelledby="monuments-title">
       <h2 id="monuments-title">Recorded monuments</h2>
-      <p className="notice-about">Entries in the Sites and Monuments Record within 1 km of the location.</p>
-      {unplaced && <p className="size-caveat">{unplaced}</p>}
+      <p className="about">Entries in the Sites and Monuments Record within 1 km of the location.</p>
+      {unplaced && <p className="caveat">{unplaced}</p>}
       {monuments.total === 0 ? (
         <p>No recorded monument with a published location lies within 1 km.</p>
       ) : (
@@ -337,9 +337,9 @@ function MonumentsNotice({ screen: { monuments, county } }: { screen: Screen }) 
 
 function RadonNotice({ radon }: { radon: Screen["radon"] }) {
   return (
-    <section id="radon" className="notice notice-half" aria-labelledby="radon-title">
+    <section id="radon" className="half" aria-labelledby="radon-title">
       <h2 id="radon-title">Radon</h2>
-      <p className="notice-about">What the EPA's map predicts for homes in the area around the location.</p>
+      <p className="about">What the EPA's map predicts for homes in the area around the location.</p>
       <p>
         {radon.one_in ? <strong>{radonLine(radon.one_in)}</strong> : "The map makes no statement for this location."}
       </p>
@@ -360,9 +360,9 @@ function RadonNotice({ radon }: { radon: Screen["radon"] }) {
 function ZoningNotice({ screen: { zoning, county } }: { screen: Screen }) {
   const here = zoning.zones.some((z) => z.distance_m === 0);
   return (
-    <section id="zoning" className="notice" aria-labelledby="zoning-title">
+    <section id="zoning" aria-labelledby="zoning-title">
       <h2 id="zoning-title">Zoning</h2>
-      <p className="notice-about">
+      <p className="about">
         What a national, generalised copy of the councils' zoning shows. It is not the legal zoning: the council's own
         plan is.
       </p>

@@ -8,7 +8,7 @@ import { TableRegion } from "./TableRegion";
 export function ShortlistTable({ shortlist }: { shortlist: Shortlist }) {
   const county = shortlist.county.charAt(0) + shortlist.county.slice(1).toLowerCase();
   return (
-    <div className="ask-shortlist">
+    <>
       <TableRegion label={`Towns in ${county} compared`}>
         <table className="counts">
           <caption className="table-caption">
@@ -46,6 +46,6 @@ export function ShortlistTable({ shortlist }: { shortlist: Shortlist }) {
         Homes started since {shortlist.started_since}; residential applications since {shortlist.applications_since}.{" "}
         {shortlist.note}
       </p>
-    </div>
+    </>
   );
 }

@@ -2,13 +2,14 @@ import { type FormEvent, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { api, type Costs, type Prices } from "../api/client";
-import { Board } from "../components/Board";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { areaTitle, price } from "../components/priceText";
 import { monthLabel } from "../components/planningText";
 import { Failure, Loading } from "../components/Status";
+import { Summary } from "../components/Summary";
 import { type CostForm, costQuery, councilsFor, estimateFigures, loadDraft, saveDraft } from "../costText";
 import { titleCase } from "../text";
+import { usePageTitle } from "../usePageTitle";
 import { type Resource, useResource } from "../useResource";
 
 const storage = typeof window === "undefined" ? undefined : window.localStorage;
@@ -33,6 +34,7 @@ const FIELDS: Field[] = [
 
 /** A cost estimate from the user's own figures: computed by the API, kept in this browser, never a valuation. */
 export function CostsPage() {
+  usePageTitle("Cost estimate");
   const [params] = useSearchParams();
   const county = params.get("county");
   const settlement = params.get("settlement");
@@ -55,15 +57,14 @@ export function CostsPage() {
   return (
     <article>
       <Breadcrumbs trail={[{ label: "Ireland", to: "/" }, { label: "Cost estimate" }]} />
-      <Board
+      <Summary
         title="Cost estimate"
         place="What might a scheme cost? Your figures, worked line by line."
         figures={ready ? estimateFigures(ready) : []}
         foot="Nothing is filled in for you and nothing leaves this browser except the sums. An estimate of building costs, never the value of a site."
-        disclaimer={false}
       />
 
-      <form className="notices cost-form" onSubmit={submit}>
+      <form className="panels cost-form" onSubmit={submit}>
         <section aria-labelledby="contributions-title">
           <h2 id="contributions-title">Development contributions</h2>
           <label className="cost-field">
@@ -118,7 +119,7 @@ export function CostsPage() {
               />
             </label>
           ))}
-          <button type="submit" className="cost-submit">
+          <button type="submit" className="button primary">
             Work it out
           </button>
           <p className="note">
@@ -129,7 +130,7 @@ export function CostsPage() {
       </form>
 
       {query || settlement ? (
-        <div className="notices">
+        <div className="panels">
           {query ? (
             <section aria-labelledby="estimate-title">
               <h2 id="estimate-title">Estimate</h2>

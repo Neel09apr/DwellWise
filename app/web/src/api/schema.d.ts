@@ -1490,6 +1490,8 @@ export interface operations {
             query?: {
                 /** @description County name; none means Ireland */
                 county?: string | null;
+                /** @description CSO settlement code */
+                settlement?: string | null;
             };
             header?: never;
             path?: never;

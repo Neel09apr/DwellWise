@@ -3,6 +3,7 @@
 import type { ApplicationStats, Brief, CommencementStats, Prices } from "./api/client";
 import { monthLabel } from "./components/planningText";
 import { areaTitle, price } from "./components/priceText";
+import type { Resource } from "./useResource";
 
 const fmt = new Intl.NumberFormat("en-IE");
 
@@ -13,85 +14,97 @@ export type Figure = {
   detail: string;
 };
 
-/** Up to three figures, each pointing at the section it comes from; a dataset not loaded yet is left out. */
+/** A fact keeps its place while its data loads, and says so when it could not be loaded. */
+function waiting(r: Resource<unknown>, id: string, label: string): Figure {
+  return r.kind === "error"
+    ? { id, value: "Not available", label, detail: "could not be loaded" }
+    : { id, value: "…", label, detail: "loading" };
+}
+
+/** Three facts for Ireland or a county, each pointing at the section it comes from. */
 export function headlineFigures(
-  apps: ApplicationStats | null,
-  starts: CommencementStats | null,
-  prices: Prices | null,
+  apps: Resource<ApplicationStats>,
+  starts: Resource<CommencementStats>,
+  prices: Resource<Prices>,
 ): Figure[] {
-  const figures: Figure[] = [];
-  if (apps)
-    figures.push({
-      id: "activity",
-      value: fmt.format(apps.totals.total),
-      label: apps.residential ? "residential applications, 12 months" : "planning applications, 12 months",
-      detail: `${fmt.format(apps.totals.granted)} granted so far`,
-    });
-  if (starts)
-    figures.push({
-      id: "building",
-      value: fmt.format(starts.totals.homes),
-      label: "homes started, 12 months",
-      detail: `${fmt.format(starts.totals.notices)} commencement notices`,
-    });
-  const median = medianFigure(prices, "prices-title");
-  if (median) figures.push(median);
-  return figures;
+  return [
+    apps.kind === "ready"
+      ? {
+          id: "activity",
+          value: fmt.format(apps.data.totals.total),
+          label: apps.data.residential ? "residential applications, 12 months" : "planning applications, 12 months",
+          detail: `${fmt.format(apps.data.totals.granted)} granted so far`,
+        }
+      : waiting(apps, "activity", "planning applications, 12 months"),
+    startsFigure(starts),
+    medianFigure(prices, "prices-title"),
+  ];
 }
 
-/** A brief's four figures, from data it already fetched: the same facts as the town's row in a shortlist. */
-export function townFigures(brief: Brief | null, starts: CommencementStats | null, prices: Prices | null): Figure[] {
-  const figures: Figure[] = [];
-  if (brief) {
-    const p = brief.precedents;
-    const sparse = p.sparse_units ?? [];
-    // A council that rarely states homes leaves its schemes out of the residential counts, so a grant
-    // count would be a false zero: the board gives every application and names the council instead.
-    figures.push(
-      sparse.length
-        ? {
-            id: "precedents",
-            value: fmt.format(p.all_applications),
-            label: `planning applications, ${p.years} years`,
-            detail: sparse.map((s) => `${s.authority} states homes on ${s.share}% of applications`).join("; "),
-          }
-        : {
-            id: "precedents",
-            value: fmt.format(p.residential.granted),
-            label: `residential applications granted, ${p.years} years`,
-            detail: `${fmt.format(p.residential.refused)} refused, ${fmt.format(p.residential.pending)} pending`,
-          },
-    );
-  }
-  if (starts)
-    figures.push({
-      id: "building",
-      value: fmt.format(starts.totals.homes),
-      label: "homes started, 12 months",
-      detail: `${fmt.format(starts.totals.notices)} commencement notices`,
-    });
-  if (brief) {
-    const near = brief.protected.sites.filter((s) => s.band === "touches" || s.band === "1km").length;
-    figures.push({
-      id: "protected",
-      value: fmt.format(near),
-      label: "protected sites within 1 km",
-      detail: `${fmt.format(brief.protected.sites.length)} within 5 km`,
-    });
-  }
-  const median = medianFigure(prices, "prices");
-  if (median) figures.push(median);
-  return figures;
+/** A brief's four facts, always in the same places, from data it already fetched. */
+export function townFigures(
+  brief: Resource<Brief>,
+  starts: Resource<CommencementStats>,
+  prices: Resource<Prices>,
+): Figure[] {
+  return [decisionsFigure(brief), startsFigure(starts), protectedFigure(brief), medianFigure(prices, "prices")];
 }
 
-/** The first area with a published median, as a figure pointing at section ``id``. */
-function medianFigure(prices: Prices | null, id: string): Figure | null {
-  const area = prices?.areas.find((a) => a.latest?.median != null);
-  if (!area?.latest) return null;
+function decisionsFigure(brief: Resource<Brief>): Figure {
+  if (brief.kind !== "ready") return waiting(brief, "precedents", "residential applications granted");
+  const p = brief.data.precedents;
+  const sparse = p.sparse_units ?? [];
+  // A council that rarely states homes leaves its schemes out of the residential counts, so a grant
+  // count would be a false zero: the fact gives every application and names the council instead.
+  return sparse.length
+    ? {
+        id: "precedents",
+        value: fmt.format(p.all_applications),
+        label: `planning applications, ${p.years} years`,
+        detail: sparse.map((s) => `${s.authority} states homes on ${s.share}% of applications`).join("; "),
+      }
+    : {
+        id: "precedents",
+        value: fmt.format(p.residential.granted),
+        label: `residential applications granted, ${p.years} years`,
+        detail: `${fmt.format(p.residential.refused)} refused, ${fmt.format(p.residential.pending)} pending`,
+      };
+}
+
+function startsFigure(starts: Resource<CommencementStats>): Figure {
+  const label = "homes started, 12 months";
+  if (starts.kind !== "ready") return waiting(starts, "building", label);
+  const { homes, notices } = starts.data.totals;
+  return {
+    id: "building",
+    value: fmt.format(homes),
+    label,
+    detail: `${fmt.format(notices)} commencement notices`,
+  };
+}
+
+function protectedFigure(brief: Resource<Brief>): Figure {
+  const label = "protected sites within 1 km";
+  if (brief.kind !== "ready") return waiting(brief, "protected", label);
+  const { sites } = brief.data.protected;
+  return {
+    id: "protected",
+    value: fmt.format(sites.filter((s) => s.band === "touches" || s.band === "1km").length),
+    label,
+    detail: `${fmt.format(sites.length)} within 5 km`,
+  };
+}
+
+/** The first area with a published median, as a fact pointing at section ``id``. */
+function medianFigure(prices: Resource<Prices>, id: string): Figure {
+  const label = "median sale price";
+  if (prices.kind !== "ready") return waiting(prices, id, label);
+  const area = prices.data.areas.find((a) => a.latest?.median != null);
+  if (!area?.latest) return { id, value: "Not published", label, detail: "no recent median for this area" };
   return {
     id,
     value: price(area.latest.median),
-    label: "median sale price",
+    label,
     detail: `${areaTitle(area)}, ${monthLabel(area.latest.month)}`,
   };
 }

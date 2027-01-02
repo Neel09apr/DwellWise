@@ -1011,3 +1011,20 @@ and comparable-decision tools: "I have two acres outside Kilcullen for 20
 homes" leads to the town, the size band, the screen's findings and the
 meeting questions, every figure checked as before. It describes the location;
 it never says whether permission would be granted.
+
+## 18. The new look (M21)
+
+Agreed 2 January 2027. The owner replaced The Site Notice (M15) with a clean, modern look, choosing layout A of three
+working samples, in blue and gold. The audit, the specification and the measures are in
+[`redesign-proposal.md`](redesign-proposal.md); the look as built is in the root [`DESIGN.md`](../DESIGN.md). One pull
+request each:
+
+- **M21a, foundations and the town brief:** colours, four type sizes, 8px spacing, a header with town search, section
+  links at every width, a footer with links, a browser title per page, and the brief in two columns with charts of
+  homes started and sale prices. Every other page takes the new style in its old order.
+- **M21b:** Ireland and county layouts. **M21c:** location and cost layouts. **M21d:** print and the final
+  accessibility check.
+
+Two changes go beyond the look. Ireland and county pages no longer show the share of decided applications that were
+granted, which read as a likelihood (CLAUDE.md, Scope, Out). `GET /v1/map/developments` takes a `settlement` as well as a county,
+filtered by the town's own code: Drogheda's schemes lie in Louth and Meath, so its county alone would miss some.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { popupLines, sparseUnitsNote } from "./mapText";
+import { popupLines, sparseUnitsNote, townBounds } from "./mapText";
 
 const base = {
   authority: "Meath County Council",
@@ -50,5 +50,14 @@ describe("sparseUnitsNote", () => {
         "(0% of applications) and South Dublin County Council (4% of applications) rarely or never state a " +
         "number of homes, so they cannot appear on the map; their construction starts still do.",
     );
+  });
+});
+
+describe("townBounds", () => {
+  it("centres on the town and grows with its area, as wide on the ground as it is tall", () => {
+    const [w, s, e, n] = townBounds(-6.68, 53.65, 16);
+    expect([(w + e) / 2, (s + n) / 2].map((v) => v.toFixed(4))).toEqual(["-6.6800", "53.6500"]);
+    expect((n - s) * 111).toBeCloseTo(6, 5); // 4 km square, half as much again
+    expect((e - w) * 111 * Math.cos((53.65 * Math.PI) / 180)).toBeCloseTo(6, 5);
   });
 });

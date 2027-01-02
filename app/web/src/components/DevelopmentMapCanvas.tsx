@@ -11,7 +11,6 @@ import { popupLines } from "./mapText";
 setWorkerUrl(workerUrl);
 
 const IRELAND: [number, number, number, number] = [-10.7, 51.35, -5.9, 55.45];
-const STYLE = "https://tiles.openfreemap.org/styles/";
 
 function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -29,18 +28,19 @@ function popupNode(lines: string[]): HTMLElement {
   return box;
 }
 
-export default function DevelopmentMapCanvas({ data }: { data: Developments }) {
+type Bounds = [number, number, number, number];
+
+export default function DevelopmentMapCanvas({ data, bounds: around }: { data: Developments; bounds?: Bounds }) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!box.current) return;
-    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const bounds = data.county && data.features.length ? featureBounds(data) : IRELAND;
+    const bounds = around ?? (data.county && data.features.length ? featureBounds(data) : IRELAND);
     const map = new Map({
       container: box.current,
-      style: STYLE + (dark ? "dark" : "positron"),
+      style: "https://tiles.openfreemap.org/styles/positron",
       bounds,
-      fitBoundsOptions: { padding: 24, maxZoom: 11 },
+      fitBoundsOptions: { padding: 24, maxZoom: around ? 14 : 11 },
       attributionControl: { compact: true }, // credits stay one tap away on small screens
       cooperativeGestures: true, // the page scrolls past the map unless ctrl/two fingers are used
     });
@@ -57,8 +57,8 @@ export default function DevelopmentMapCanvas({ data }: { data: Developments }) {
         paint: {
           "circle-radius": radius as never,
           "circle-color": "rgba(0,0,0,0)",
-          "circle-stroke-color": cssVar("--muted"),
-          "circle-stroke-width": 1.5,
+          "circle-stroke-color": cssVar("--base"),
+          "circle-stroke-width": 2,
         },
       });
       map.addLayer({
@@ -68,9 +68,9 @@ export default function DevelopmentMapCanvas({ data }: { data: Developments }) {
         filter: ["==", ["get", "kind"], "started"],
         paint: {
           "circle-radius": radius as never,
-          "circle-color": cssVar("--accent"),
+          "circle-color": cssVar("--base"),
           "circle-opacity": 0.75,
-          "circle-stroke-color": cssVar("--ground"),
+          "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 1,
         },
       });

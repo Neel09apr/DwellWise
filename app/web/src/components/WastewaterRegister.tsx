@@ -1,11 +1,11 @@
 import { registerLinks } from "./wastewaterText";
 
-/** Brief section 01 (F3), for now a link: Uisce Éireann's terms do not allow republishing its registers. */
+/** Wastewater capacity (F3), for now a link: Uisce Éireann's terms do not allow republishing its registers. */
 export function WastewaterRegister({ name, county }: { name: string; county: string | null | undefined }) {
   const links = registerLinks(county);
 
   return (
-    <div className="section-body">
+    <>
       <p>
         Look up {name} in Uisce Éireann's wastewater treatment capacity register:{" "}
         {links.map((l, i) => (
@@ -22,6 +22,6 @@ export function WastewaterRegister({ name, county }: { name: string; county: str
         possibly an upgrade: time and cost, not a refusal. DwellWise links to the register rather than copying it,
         because Uisce Éireann's website terms do not allow its content to be republished.
       </p>
-    </div>
+    </>
   );
 }

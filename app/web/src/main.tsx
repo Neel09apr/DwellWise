@@ -9,7 +9,7 @@ import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { SettlementPage } from "./pages/SettlementPage";
 import { SitesPage } from "./pages/SitesPage";
-import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/archivo/wght.css";
 import "./styles.css";
 
 // The hierarchy the app follows: Ireland -> county -> settlement -> brief.

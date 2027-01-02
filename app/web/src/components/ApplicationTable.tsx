@@ -104,7 +104,7 @@ export function ApplicationTable({ rows, where, distance = false }: Props) {
         </table>
       </TableRegion>
       {rows.length > FIRST && (
-        <button type="button" className="show-all" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+        <button type="button" className="text-button" aria-expanded={all} onClick={() => setAll((v) => !v)}>
           {all ? "Show the newest five" : `Show all ${rows.length} applications`}
         </button>
       )}

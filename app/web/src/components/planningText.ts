@@ -6,12 +6,6 @@ export function monthLabel(month: string): string {
   return `${MONTHS[Number(m) - 1]} ${year}`;
 }
 
-/** Share of decided applications (granted or refused) that were granted, rounded; null when none were decided. */
-export function decidedShare(granted: number, refused: number): number | null {
-  const decided = granted + refused;
-  return decided ? Math.round((granted / decided) * 100) : null;
-}
-
 const PLACEHOLDER = /^(n\/?a|none|-)?$/i;
 
 /** The council's own decision wording, or the class when the wording is a placeholder such as "N/A". */
