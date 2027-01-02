@@ -210,6 +210,35 @@ def load_radon(cur, rows: list[dict], snapshot_id: str) -> dict:
     return {"pieces": cur.rowcount}
 
 
+ZONING_COLUMNS = (
+    "authority", "plan", "plan_level", "plan_from", "plan_to", "zone", "objective", "category", "link",
+)  # fmt: skip
+
+
+def load_zoning(cur, rows: list[dict], snapshot_id: str) -> dict:
+    """Replace the map: each zone of a plan once, then its areas. Not staged, for the reason radon is not."""
+    zones = [tuple(r[c] for c in ZONING_COLUMNS) for r in rows]
+    ids = {zone: n for n, zone in enumerate(dict.fromkeys(zones), start=1)}
+    cur.execute("delete from dw.zoning_area")
+    cur.execute("delete from dw.zoning")
+    cur.executemany(
+        f"insert into dw.zoning (id, {', '.join(ZONING_COLUMNS)}, snapshot_id) "  # noqa: S608 - constant columns
+        "values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        [(n, *zone, snapshot_id) for zone, n in ids.items()],
+    )
+    cur.executemany(
+        # The service's simplifying can flatten a sliver to nothing: it has no area to be in.
+        "insert into dw.zoning_area (zoning_id, boundary, snapshot_id) "  # noqa: S608 - constant GEOM
+        f"select %s, g, %s from (select {GEOM} as g) a where not ST_IsEmpty(g)",
+        [(ids[zone], snapshot_id, r["geometry"]) for zone, r in zip(zones, rows, strict=True)],
+    )
+    return {
+        "zones": len(ids),
+        "authorities": len({r["authority"] for r in rows}),
+        "flattened": len(rows) - cur.rowcount,
+    }
+
+
 LOADERS: dict[str, Callable[..., dict]] = {
     "county": load_counties,
     "settlement": load_settlements,
@@ -219,4 +248,5 @@ LOADERS: dict[str, Callable[..., dict]] = {
     "price": load_prices,
     "monument": load_monuments,
     "radon_area": load_radon,
+    "zoning_area": load_zoning,
 }

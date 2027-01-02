@@ -282,6 +282,14 @@ stale. Its 68,007 areas and 5.4 million points are simplified to about 20 m (the
 points are 30 to 60 m apart) and cut into pieces of at most 128 points: about 50 MB instead of 90.
 Neighbouring areas are simplified separately, so thin gaps can open between them.
 
+**Zoning (M18b).** The Department of Housing's Generalised Zoning Types, current plans, read from
+its ArcGIS service and, like radon, loaded only when named (`sources=zoning`): it changes a few times
+a year, and a reload needs room for two copies. The service simplifies the areas to about 2 m, which
+leaves about a third of their size. Some 3,000 zones of plans (`dw.zoning`: the council's zone and
+objective, the national type, the plan, its dates and its link) describe about 87,000 areas
+(`dw.zoning_area`), so their text is stored once. The Department says the layer is a generalised copy
+and not the legal zoning. Donegal is missing, and plans past their end date stay in it.
+
 ## 7. API
 
 Versioned under `/v1`, JSON only, one error shape `{"error": {"code", "message"}}`.

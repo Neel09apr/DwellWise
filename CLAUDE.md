@@ -125,7 +125,7 @@ ops/           backup uptime probe (stdlib Python, .github/workflows/uptime.yml;
 deploy/        Helm chart for the app, installed on a throwaway kind cluster in CI
 ```
 
-## Status (26 December 2026)
+## Status (2 January 2027)
 
 | Milestone (DESIGN.md §14) | State |
 |---|---|
@@ -178,7 +178,8 @@ deploy/        Helm chart for the app, installed on a throwaway kind cluster in 
 | v3 M18b: monuments on `/sites`: how many within 1 km, the nearest ten linked to their records, the question they raise, and the county's records with no location | Merged (PR #138); live 26 Dec, checked in Navan |
 | v3 M18b: the EPA radon map (`dw.radon_area`), one dated copy published as a release and loaded by hand, not nightly | Merged (PR #139); loaded 26 Dec (68,007 areas, 54 MB; the database at 357 of 500 MB) |
 | v3 M18b: radon on `/sites`: the EPA's statement for the location's area, and higher risk within 1 km | Merged (PR #140); live 26 Dec, checked in Navan |
-| 3. Data: a nightly run keeps a source's rows when its data, the pipeline's code and the sources it reads are unchanged | In review |
+| 3. Data: a nightly run keeps a source's rows when its data, the pipeline's code and the sources it reads are unchanged | Merged (PR #141); 59 of 63 nightly loads skipped, 27 Dec to 2 Jan |
+| v3 M18b: generalised zoning (`dw.zoning`, `dw.zoning_area`), table and source, loaded by hand, not nightly. The screen reads it in the next PR | In review |
 
 
 ## Next

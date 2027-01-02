@@ -310,3 +310,30 @@ def test_an_unchanged_source_that_shares_a_table_is_judged_by_its_own_rows(conn,
     conn.execute("delete from dw.protected_site where designation = 'SAC'")
     assert run_source(sac, store, conn, fetch=lambda: sites).detail == {"features_merged": 0}
     assert run_source(nha, store, conn, fetch=lambda: sites).detail == {"unchanged": True}
+
+
+def test_zoning_keeps_each_zone_once_and_is_replaced_whole(conn, tmp_path):
+    from .test_zoning import area
+
+    source = replace(SOURCES["zoning"], min_rows=1)
+    store = LocalStore(tmp_path)
+    run_source(source, store, conn, fetch=lambda: {"features": [area(LA_NAME="Louth"), area()]})
+    flat = area()
+    flat["geometry"]["coordinates"] = [[[-7.0, 53.0], [-7.0, 53.0], [-7.0, 53.0], [-7.0, 53.0]]]
+    features = [area(), area(west=-7.5), area(ZONE_ORIG="OS", ZONE_DESC=" "), flat]
+    result = run_source(source, store, conn, fetch=lambda: {"features": features})
+    assert result.detail == {"zones": 2, "authorities": 1, "flattened": 1}
+    rows = conn.execute(
+        "select z.authority, z.zone, z.objective, z.plan_to::text, count(*), "
+        "sum(ST_Area(a.boundary)) / 1e6, bool_and(a.snapshot_id::text = %s) "
+        "from dw.zoning z join dw.zoning_area a on a.zoning_id = z.id "
+        "group by z.id order by z.id",
+        (result.run_id,),
+    ).fetchall()
+    assert [(*r[:5], r[6]) for r in rows] == [
+        ("Meath", "A2", "To provide for homes", "2027-12-31", 2, True),
+        ("Meath", "OS", None, "2027-12-31", 1, True),
+    ]
+    assert rows[0][5] == pytest.approx(2 * 0.747, rel=0.02)
+    assert conn.execute("select count(*) from dw.zoning").fetchone() == (2,)  # Louth is gone
+    assert conn.execute("select count(*) from dw.source where name = 'zoning'").fetchone() == (0,)
